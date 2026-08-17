@@ -9,7 +9,7 @@
     "deploy": "gh-pages -d dist",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "homepage": "https://bonsung.github.io/OOKE-Golf2026/",
+  "homepage": "https://bonsung.github.io/OOKE-Golf/",
   "keywords": [],
   "author": "",
   "license": "ISC",
