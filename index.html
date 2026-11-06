@@ -1576,17 +1576,17 @@ function renderLeaderComment(rank1Group, rank2Group, maxWins, allStats) {
   const leaders = W > 0 ? stats.filter(s => s.wins === W) : [];
   const others = stats.filter(s => !leaders.includes(s));
 
-  // 현재 현황
+  // 현재 현황 (멤버별 승수·준우승 횟수를 각각 표시)
+  const rec = s => s.wins > 0
+    ? `${s.wins}승` + (s.seconds > 0 ? ` ${s.seconds}준우승` : '')
+    : `준우승 ${s.seconds}회`;
   const status = [];
-  if (leaders.length === 1) status.push(`🏆 ${nm(leaders[0])} ${W}승`);
-  else if (leaders.length > 1) status.push(`🤝 ${names(leaders)} 공동 선두 ${W}승`);
-  const oneBehind = others.filter(s => W > 0 && s.wins > 0 && s.wins === W - 1);
-  const rest = others.filter(s => !oneBehind.includes(s));
-  if (oneBehind.length) status.push(`🔥 ${names(oneBehind)} ${oneBehind[0].wins}승`);
-  for (const s of rest) {
-    if (s.wins === 0 && s.seconds > 0) status.push(`😤 ${nm(s)} 준우승 ${s.seconds}회`);
+  for (const s of leaders) status.push(`${leaders.length > 1 ? '🤝' : '🏆'} ${nm(s)} ${rec(s)}`);
+  for (const s of others) {
+    if (W > 0 && s.wins > 0 && s.wins === W - 1) status.push(`🔥 ${nm(s)} ${rec(s)}`);
+    else if (s.wins === 0 && s.seconds > 0) status.push(`😤 ${nm(s)} ${rec(s)}`);
     else if (s.wins === 0) status.push(`⛳ ${nm(s)} 아직 무득점`);
-    else status.push(`💪 ${nm(s)} ${s.wins}승 ${s.seconds}회 준우승`);
+    else status.push(`💪 ${nm(s)} ${rec(s)}`);
   }
   let text = `현재 ${status.join(' / ')}입니다. `;
   text += '⚡ 12월은 2배 경기! 우승 = 🥇 2회, 준우승 = 🥈 2회로 집계됩니다.';
