@@ -1570,50 +1570,58 @@ function renderLeaderComment(rank1Group, rank2Group, maxWins, allStats) {
   const stats = allStats.filter(s => team2 && s.team === team2.name);
   if (!stats.length) { el.innerHTML = ''; return; }
 
+  // 순위: 1위 횟수 → 동률이면 2위 횟수 (12월 2배 경기는 computeTally에서 이미 2회로 집계됨)
+  const cmp = (a, b) => (a.wins - b.wins) || (a.seconds - b.seconds);
+  const sorted = [...stats].sort(cmp).reverse();
   const nm = s => `<strong>${s.name}</strong>`;
   const names = arr => arr.map(nm).join('·');
-  const W = Math.max(...stats.map(s => s.wins));
-  const leaders = W > 0 ? stats.filter(s => s.wins === W) : [];
-  const others = stats.filter(s => !leaders.includes(s));
-
-  // 현재 현황 (멤버별 승수·준우승 횟수를 각각 표시)
   const rec = s => s.wins > 0
     ? `${s.wins}승` + (s.seconds > 0 ? ` ${s.seconds}준우승` : '')
     : `준우승 ${s.seconds}회`;
-  const status = [];
-  for (const s of leaders) status.push(`${leaders.length > 1 ? '🤝' : '🏆'} ${nm(s)} ${rec(s)}`);
-  for (const s of others) {
-    if (W > 0 && s.wins > 0 && s.wins === W - 1) status.push(`🔥 ${nm(s)} ${rec(s)}`);
-    else if (s.wins === 0 && s.seconds > 0) status.push(`😤 ${nm(s)} ${rec(s)}`);
-    else if (s.wins === 0) status.push(`⛳ ${nm(s)} 아직 무득점`);
-    else status.push(`💪 ${nm(s)} ${rec(s)}`);
-  }
-  let text = `현재 ${status.join(' / ')}입니다. `;
-  text += '⚡ 12월은 2배 경기! 우승 = 🥇 2회, 준우승 = 🥈 2회로 집계됩니다.';
+  const afterWin = s => ({ wins: s.wins + 2, seconds: s.seconds });
+  const L = sorted[0];
 
-  // 12월 역전 시나리오 (우승 시 +2승)
-  if (W === 0) {
-    text += ' 👉 누구든 12월에 우승하면 단숨에 2승으로 시즌 선두에 오릅니다!';
-  } else {
-    const groups = {};
-    for (const s of others) (groups[s.wins + 2] = groups[s.wins + 2] || []).push(s);
-    const leaderNames = names(leaders);
-    let threat = false;
-    for (const gain of Object.keys(groups).map(Number).sort((x, y) => y - x)) {
-      const g = groups[gain];
-      if (gain > W) {
-        threat = true;
-        text += ` 👉 ${names(g)}: 12월 우승 시 단숨에 ${gain}승 → ${leaderNames} 역전 가능!`;
-      } else if (gain === W) {
-        threat = true;
-        text += ` 👉 ${names(g)}: 12월 우승 시 ${gain}승으로 ${leaderNames}와 동점 진입!`;
-      } else {
-        text += ` 👉 ${names(g)}: 12월 우승 시 ${gain}승, 선두 추격의 발판을 마련합니다.`;
-      }
-    }
-    if (threat) text += ` 👉 ${leaderNames}도 방심은 금물 — 12월 무관 시 역전당할 수 있습니다.`;
+  // 파트 1 — 현재 현황 (전원 개별 표시)
+  const status = sorted.map(s => {
+    let icon;
+    if (cmp(s, L) === 0) icon = '🏆';
+    else if (s.wins > 0) icon = '🔥';
+    else icon = s.seconds > 0 ? '😤' : '⛳';
+    return `${icon} ${nm(s)} ${s.wins === 0 && s.seconds === 0 ? '기록 없음' : rec(s)}`;
+  });
+  let text = `현재 ${status.join(' / ')}입니다.`;
+
+  // 파트 2 — 12월 2배 경기 역전 시나리오
+  text += ' ⚡ 12월은 2배 경기! 우승 시 1위 2회, 준우승 시 2위 2회로 집계되고 승수가 같으면 준우승 횟수가 순위를 가릅니다.';
+  const others = sorted.slice(1);
+
+  // 선두: 12월 우승 시 모습, 무관일 때 역전당하는 조건
+  const wL = afterWin(L);
+  const threats = others.filter(o => cmp(afterWin(o), L) > 0);
+  text += ` 👉 ${nm(L)}: 12월 우승 시 ${rec(wL)}으로 선두 굳히기,`;
+  text += threats.length
+    ? ` 무관이면 ${names(threats)}의 12월 우승에 역전당할 수 있습니다.`
+    : ' 무관이어도 12월 우승 한 번으로는 추격자들이 넘지 못합니다.';
+
+  // 추격자: 12월 우승 시 선두와의 비교 + 준우승 시 타이브레이커 이득
+  for (const m of others) {
+    const w = afterWin(m);
+    let result;
+    if (w.wins > L.wins) result = `선두 역전!`;
+    else if (w.wins === L.wins && w.seconds > L.seconds) result = `선두와 승수 동률이지만 준우승 ${w.seconds}회로 앞서 역전!`;
+    else if (w.wins === L.wins && w.seconds === L.seconds) result = `선두와 완전 동률!`;
+    else if (w.wins === L.wins) result = `선두와 승수 동률이지만 준우승이 ${L.seconds - w.seconds}회 모자라 2위`;
+    else result = `선두와 ${L.wins - w.wins}승 차로 추격`;
+    let line = ` 👉 ${nm(m)}: 12월 우승 시 ${rec(w)} → ${result}`;
+
+    // 12월 준우승(+2)으로 같은 승수의 상대를 준우승 횟수에서 넘어서는 경우
+    const passed = stats.filter(o => o !== m && o.wins === m.wins && o.seconds >= m.seconds && m.seconds + 2 > o.seconds);
+    if (passed.length) line += ` (12월 준우승 시에도 준우승 ${m.seconds + 2}회로 ${names(passed)}보다 앞섭니다)`;
+    text += line + (/[!)]$/.test(line) ? '' : '.');
   }
-  el.innerHTML = text;
+
+  // 파트 3 — 고정 마무리 문구
+  el.innerHTML = `${text}<br>⚡ 12월 2배 경기 단 한 번으로 모든 순위가 뒤집힐 수 있습니다!`;
 }
 
 // ═══════════════════════════════════════════
