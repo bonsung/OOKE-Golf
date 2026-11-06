@@ -1561,38 +1561,59 @@ function renderLeader() {
   renderLeaderComment(rank1Group, rank2Group, maxWins, stats);
 }
 
-function renderLeaderComment(rank1Group, rank2Group, maxWins, stats) {
+function renderLeaderComment(rank1Group, rank2Group, maxWins, allStats) {
   const el = document.getElementById('leaderComment');
   if (!el) return;
 
-  const closing = '⚡ 12월 2배 경기에서 모든 순위가 한 번에 뒤집힐 수 있습니다!';
-  if (!stats.length) { el.innerHTML = closing; return; }
+  // 1조(여성팀)는 멘트에서 제외, 2조만 언급
+  const team2 = state.teams.find(t => t.order === 2);
+  const stats = allStats.filter(s => team2 && s.team === team2.name);
+  if (!stats.length) { el.innerHTML = ''; return; }
 
   const nm = s => `<strong>${s.name}</strong>`;
-  const parts = [];
+  const names = arr => arr.map(nm).join('·');
+  const W = Math.max(...stats.map(s => s.wins));
+  const leaders = W > 0 ? stats.filter(s => s.wins === W) : [];
+  const others = stats.filter(s => !leaders.includes(s));
 
-  // 선두 (1위 횟수 최다) — 단독 / 공동
-  const leaders = maxWins > 0 ? stats.filter(s => s.wins === maxWins) : [];
-  if (leaders.length === 1) {
-    parts.push(`🏆 ${nm(leaders[0])}님 ${maxWins}승으로 시즌 선두 질주 중!`);
-  } else if (leaders.length > 1) {
-    parts.push(`🤝 ${leaders.map(nm).join('·')}님 공동 선두 ${maxWins}승! 12월 한 판으로 판가름`);
+  // 현재 현황
+  const status = [];
+  if (leaders.length === 1) status.push(`🏆 ${nm(leaders[0])} ${W}승`);
+  else if (leaders.length > 1) status.push(`🤝 ${names(leaders)} 공동 선두 ${W}승`);
+  const oneBehind = others.filter(s => W > 0 && s.wins > 0 && s.wins === W - 1);
+  const rest = others.filter(s => !oneBehind.includes(s));
+  if (oneBehind.length) status.push(`🔥 ${names(oneBehind)} ${oneBehind[0].wins}승`);
+  for (const s of rest) {
+    if (s.wins === 0 && s.seconds > 0) status.push(`😤 ${nm(s)} 준우승 ${s.seconds}회`);
+    else if (s.wins === 0) status.push(`⛳ ${nm(s)} 아직 무득점`);
+    else status.push(`💪 ${nm(s)} ${s.wins}승 ${s.seconds}회 준우승`);
   }
+  let text = `현재 ${status.join(' / ')}입니다. `;
+  text += '⚡ 12월은 2배 경기! 우승 = 🥇 2회, 준우승 = 🥈 2회로 집계됩니다.';
 
-  // 나머지 멤버: 선두와 1승 차 → 준우승만 → 무득점 → 중위권
-  for (const s of stats.filter(x => !leaders.includes(x))) {
-    if (maxWins > 0 && s.wins > 0 && s.wins === maxWins - 1) {
-      parts.push(`🔥 ${nm(s)}님 ${s.wins}승, 선두까지 단 1승 차! 역전 충분히 가능`);
-    } else if (s.wins === 0 && s.seconds > 0) {
-      parts.push(`😤 ${nm(s)}님 준우승만 ${s.seconds}회! 우승 트로피가 손에 잡힐 듯 말 듯`);
-    } else if (s.wins === 0 && s.seconds === 0) {
-      parts.push(`⛳ ${nm(s)}님, 아직 시즌은 끝나지 않았다! 2배 경기가 기회`);
-    } else {
-      parts.push(`💪 ${nm(s)}님 ${s.wins}승 ${s.seconds}회 준우승, 아직 포기하기엔 이르다`);
+  // 12월 역전 시나리오 (우승 시 +2승)
+  if (W === 0) {
+    text += ' 👉 누구든 12월에 우승하면 단숨에 2승으로 시즌 선두에 오릅니다!';
+  } else {
+    const groups = {};
+    for (const s of others) (groups[s.wins + 2] = groups[s.wins + 2] || []).push(s);
+    const leaderNames = names(leaders);
+    let threat = false;
+    for (const gain of Object.keys(groups).map(Number).sort((x, y) => y - x)) {
+      const g = groups[gain];
+      if (gain > W) {
+        threat = true;
+        text += ` 👉 ${names(g)}: 12월 우승 시 단숨에 ${gain}승 → ${leaderNames} 역전 가능!`;
+      } else if (gain === W) {
+        threat = true;
+        text += ` 👉 ${names(g)}: 12월 우승 시 ${gain}승으로 ${leaderNames}와 동점 진입!`;
+      } else {
+        text += ` 👉 ${names(g)}: 12월 우승 시 ${gain}승, 선두 추격의 발판을 마련합니다.`;
+      }
     }
+    if (threat) text += ` 👉 ${leaderNames}도 방심은 금물 — 12월 무관 시 역전당할 수 있습니다.`;
   }
-
-  el.innerHTML = `${parts.join(' ')}<br>${closing}`;
+  el.innerHTML = text;
 }
 
 // ═══════════════════════════════════════════
