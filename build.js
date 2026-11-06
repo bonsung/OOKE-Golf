@@ -15,6 +15,7 @@ html = html.replace(/__SUPABASE_KEY__/g, key);
 
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', html, 'utf8');
+fs.copyFileSync('og-image.png', 'dist/og-image.png');
 
 console.log('✅ dist/index.html 빌드 완료');
 console.log(`   URL: ${url}`);
