@@ -676,7 +676,7 @@
   <div id="teamsContainer"></div>
   <div class="leader-section">
     <div class="leader-title">🏆 <span id="leaderYearLabel">2026</span> <span id="leaderTitleSuffix">시즌 현재 리더</span></div>
-    <div class="leader-sub">※ 공식 경기 기준 (2배 경기 적용)</div>
+    <div class="leader-sub" id="leaderSub">※ 공식 경기 기준</div>
     <div class="leader-grid">
       <div class="leader-card gold-card">
         <div class="leader-medal">🥇</div>
@@ -1819,6 +1819,17 @@ function renderLeader() {
     set('leader2-name', '-'); set('leader2-stat', ''); set('leader2-team', '');
   }
 
+  // 안내 문구: 선택 연도의 2배 공식 라운드 월을 읽어 동적 생성 (시뮬레이션 가상 라운드 포함)
+  const dblMonths = [...new Set(allRounds()
+    .filter(r => r.year === selectedYear && r.is_official && r.is_double)
+    .map(r => parseInt(r.month)).filter(n => !isNaN(n)))].sort((a, b) => a - b);
+  let subText = '※ 공식 경기 기준';
+  if (dblMonths.length) {
+    const ms = dblMonths.map(n => `${n}월`).join('·');
+    subText += isFinal ? ` · ${ms} 결산전은 우승·준우승 2회로 집계` : ` · ${ms} 결산전은 2배 경기`;
+  }
+  set('leaderSub', subText);
+
   if (isFinal) renderFinalComment(stats, decRounds);
   else renderLeaderComment(rank1Group, rank2Group, maxWins, stats);
 }
@@ -1866,7 +1877,7 @@ function renderFinalComment(allStats, decRounds) {
   const names = g => g.map(nm).join('·');
   const rec = s => s.wins === 0 && s.seconds === 0 ? '기록 없음'
     : s.wins > 0 ? `${s.wins}승` + (s.seconds > 0 ? ` ${s.seconds}준우승` : '') : `준우승 ${s.seconds}회`;
-  const recRo = s => rec(s) + josaRo(rec(s));
+  const recRo = s => s.wins === 0 && s.seconds === 0 ? '기록 없이' : rec(s) + '의 기록으로';
 
   const G1 = groups[0], G2 = groups[1] || [], rest = groups.slice(2);
   const L = G1[0], R = G2[0];
