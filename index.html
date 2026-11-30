@@ -238,6 +238,35 @@
   .badge-mult-toggle { cursor: pointer; transition: opacity 0.18s; }
   .badge-mult-toggle:hover { opacity: 0.75; }
 
+  /* 시뮬레이션 (메모리 전용 가상 라운드) */
+  .badge-sim {
+    display: inline-block; background: #7B61C9; color: #fff;
+    border-radius: 6px; padding: 1px 6px; font-size: 0.62rem; font-weight: 700;
+    margin-left: 4px; vertical-align: middle; user-select: none;
+  }
+  .badge-static { cursor: default !important; }
+  tr.sim-row td { background: #F3EFFC; }
+  .sim-label { font-size: 0.68rem; font-weight: 700; color: #7B61C9; }
+  .year-tabs-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-sim {
+    background: #fff; color: #7B61C9; border: 1.5px solid #7B61C9; border-radius: 20px;
+    padding: 6px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    font-family: 'Pretendard', sans-serif; transition: all 0.18s;
+  }
+  .btn-sim:hover { background: #F3EFFC; }
+  .sim-bar {
+    position: sticky; top: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    background: #7B61C9; color: #fff; padding: 9px 16px; font-size: 0.82rem; font-weight: 700;
+    overflow-wrap: break-word; word-break: break-word;
+  }
+  .sim-bar button {
+    background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 14px; padding: 4px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    font-family: 'Pretendard', sans-serif;
+  }
+  .sim-bar button:hover { background: rgba(255,255,255,0.3); }
+
   /* 인라인 편집 */
   .editable { cursor: pointer; }
   .editable:hover { background: #D6E8F7 !important; border-radius: 4px; }
@@ -539,6 +568,12 @@
 </div>
 
 <div id="appContainer" style="display:none">
+<div class="sim-bar" id="simBar" style="display:none">
+  <span>🧪 시뮬레이션 중 · 입력한 점수는 저장되지 않습니다</span>
+  <button onclick="openSimModal()">점수 다시 입력</button>
+  <button onclick="resetSimulation()">초기화</button>
+  <button onclick="endSimulation()">시뮬레이션 종료</button>
+</div>
 <header>
   <div class="header-inner">
     <div class="header-left">
@@ -631,7 +666,10 @@
 
 <div class="year-tabs">
   <div class="year-tabs-left" id="yearTabs"></div>
-  <button class="btn-board" onclick="openBoardModal()">📋 게시판</button>
+  <div class="year-tabs-right">
+    <button class="btn-sim" id="simBtn" style="display:none" onclick="openSimModal()">🧪 시뮬레이션</button>
+    <button class="btn-board" onclick="openBoardModal()">📋 게시판</button>
+  </div>
 </div>
 
 <main>
@@ -729,6 +767,51 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal('roundModal')">취소</button>
       <button class="btn btn-primary" onclick="saveRound()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 시뮬레이션 입력 모달 (메모리 전용, DB 저장 없음) -->
+<div class="modal-overlay" id="simModal">
+  <div class="modal">
+    <h2>🧪 시뮬레이션</h2>
+    <p style="font-size:0.8rem;color:#7B61C9;margin-bottom:12px">입력한 점수는 화면에서만 반영되며 저장되지 않습니다.</p>
+    <div class="form-row">
+      <label>팀</label>
+      <input type="text" id="simTeamName" readonly style="background:#EEF2F6;color:#8A9BA8">
+    </div>
+    <div class="form-row">
+      <label>월</label>
+      <select id="simMonth" onchange="onSimMonthChange()">
+        <option value="4">4월</option><option value="5">5월</option>
+        <option value="6">6월</option><option value="7">7월</option>
+        <option value="8">8월</option><option value="9">9월</option>
+        <option value="10">10월</option><option value="11">11월</option>
+        <option value="12">12월</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>공식 여부</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="simOfficial" value="true" checked> 공식 경기</label>
+        <label class="radio-label"><input type="radio" name="simOfficial" value="false"> 비공식</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>배수</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="simMultiplier" value="1"> 1배 경기</label>
+        <label class="radio-label"><input type="radio" name="simMultiplier" value="2" checked> 2배 경기 (우승·준우승 2회로 집계)</label>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="form-row">
+      <label>멤버별 타수</label>
+      <div class="score-inputs" id="simScoreInputs"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('simModal')">취소</button>
+      <button class="btn btn-primary" onclick="applySimulation()">🧪 적용</button>
     </div>
   </div>
 </div>
@@ -1006,6 +1089,7 @@ async function handlePasswordReset() {
 }
 
 function handleLogout() {
+  endSimulation(true);
   localStorage.removeItem('golf_session');
   localStorage.removeItem('golf_is_admin');
   document.getElementById('appContainer').style.display = 'none';
@@ -1361,14 +1445,18 @@ function renderYearTabs() {
   }).join('');
   if (isAdmin()) html += `<div class="year-tab-add" onclick="openNewSeasonModal()">+ 새 시즌</div>`;
   c.innerHTML = html;
+  const simBtn = document.getElementById('simBtn');
+  if (simBtn) simBtn.style.display = isAdmin() ? '' : 'none';
 }
 
 function selectYear(y) {
+  if (simMode && y !== selectedYear) endSimulation(true);
   selectedYear = y;
   render();
 }
 
 function openNewSeasonModal() {
+  if (simBlocked()) return;
   const years = getYears();
   const next = years.length ? Math.max(...years) + 1 : new Date().getFullYear();
   document.getElementById('newSeasonYear').value = next;
@@ -1377,6 +1465,7 @@ function openNewSeasonModal() {
 }
 
 async function confirmNewSeason() {
+  if (simBlocked()) return;
   const val = parseInt(document.getElementById('newSeasonYear').value);
   const errEl = document.getElementById('newSeasonError');
   if (!val || val < 2000 || val > 2100) { errEl.textContent = '올바른 연도를 입력해주세요'; return; }
@@ -1396,6 +1485,7 @@ async function confirmNewSeason() {
 }
 
 async function deleteSeason(year) {
+  if (simBlocked()) return;
   const hasData = state.rounds.some(r => r.year === year);
   if (hasData) {
     showToast('해당 시즌에 라운드 데이터가 있어 삭제할 수 없습니다', 'error');
@@ -1419,6 +1509,123 @@ async function deleteSeason(year) {
 // ═══════════════════════════════════════════
 function render() { renderYearTabs(); renderTeams(); renderLeader(); }
 
+// ═══════════════════════════════════════════
+// 시뮬레이션 (관리자 전용, 메모리 전용 — sb·localStorage 접근 없음)
+// ═══════════════════════════════════════════
+let simMode = false;
+
+// 표·집계·리더 계산에서만 실제 데이터와 가상 데이터를 합쳐서 사용
+function allRounds() { return state.simRounds?.length ? state.rounds.concat(state.simRounds) : state.rounds; }
+function allScores() { return state.simScores?.length ? state.scores.concat(state.simScores) : state.scores; }
+
+// DB를 바꾸는 동작 차단
+function simBlocked() {
+  if (!simMode) return false;
+  showToast('시뮬레이션 중에는 저장할 수 없습니다. 먼저 종료해주세요', 'error');
+  return true;
+}
+
+function simTeam() { return state.teams.find(t => t.order === 2); }
+
+function openSimModal() {
+  if (!isAdmin()) return;
+  const team = simTeam();
+  if (!team) { showToast('2조 정보를 찾을 수 없습니다', 'error'); return; }
+  const members = state.members.filter(m => m.team_id === team.id).sort((a,b) => a.order - b.order);
+  document.getElementById('simTeamName').value = team.name;
+  const si = document.getElementById('simScoreInputs');
+  si.innerHTML = '';
+  for (const m of members) {
+    si.innerHTML += `
+      <div class="score-input-item">
+        <label>${m.name}</label>
+        <input type="number" id="simsc_${m.id}" placeholder="타수" min="50" max="200">
+        <label class="absent-check">
+          <input type="checkbox" id="simab_${m.id}" onchange="toggleSimAbsent(${m.id})"> 비참석
+        </label>
+      </div>`;
+  }
+  // 기존 가상 라운드가 있으면 마지막 것을, 없으면 12월로 시작
+  const last = (state.simRounds || []).filter(r => r.year === selectedYear).slice(-1)[0];
+  document.getElementById('simMonth').value = last ? String(parseInt(last.month)) : '12';
+  fillSimInputs();
+  openModal('simModal');
+}
+
+// 선택 월의 가상 라운드 값을 채움 (없으면 기본값: 공식, 12월이면 2배)
+function fillSimInputs() {
+  const month = document.getElementById('simMonth').value;
+  const team = simTeam();
+  const ex = (state.simRounds || []).find(r => r.id === `sim_${selectedYear}_${month}`);
+  document.querySelector(`input[name=simOfficial][value="${ex ? ex.is_official : true}"]`).checked = true;
+  const mult = ex ? (ex.is_double ? '2' : '1') : (month === '12' ? '2' : '1');
+  document.querySelector(`input[name=simMultiplier][value="${mult}"]`).checked = true;
+  for (const m of state.members.filter(x => team && x.team_id === team.id)) {
+    const sc = ex && (state.simScores || []).find(s => s.round_id === ex.id && s.member_id === m.id);
+    const inp = document.getElementById(`simsc_${m.id}`), ab = document.getElementById(`simab_${m.id}`);
+    if (!inp || !ab) continue;
+    ab.checked = !!(sc && sc.absent);
+    inp.disabled = ab.checked;
+    inp.value = sc && !sc.absent && sc.score != null ? sc.score : '';
+  }
+}
+
+function onSimMonthChange() { fillSimInputs(); }
+
+function toggleSimAbsent(mid) {
+  const ab  = document.getElementById(`simab_${mid}`).checked;
+  const inp = document.getElementById(`simsc_${mid}`);
+  inp.disabled = ab;
+  if (ab) inp.value = '';
+}
+
+function applySimulation() {
+  if (!isAdmin()) return;
+  const team = simTeam();
+  if (!team) return;
+  const month = document.getElementById('simMonth').value;
+  const id = `sim_${selectedYear}_${month}`;
+  const isOfficial = document.querySelector('input[name=simOfficial]:checked').value === 'true';
+  const isDouble   = document.querySelector('input[name=simMultiplier]:checked').value === '2';
+
+  // 같은 월 가상 라운드는 덮어씀
+  const simRounds = (state.simRounds || []).filter(r => r.id !== id);
+  const simScores = (state.simScores || []).filter(s => s.round_id !== id);
+  simRounds.push({ id, team_id: team.id, month: month + '월', date: null, note: '시뮬레이션', is_official: isOfficial, is_double: isDouble, year: selectedYear, is_sim: true });
+  for (const m of state.members.filter(x => x.team_id === team.id)) {
+    const absent = document.getElementById(`simab_${m.id}`)?.checked || false;
+    const val    = document.getElementById(`simsc_${m.id}`)?.value;
+    const score  = absent ? null : (val ? parseInt(val) : null);
+    if (score !== null || absent) simScores.push({ id: `${id}_${m.id}`, round_id: id, member_id: m.id, score, absent });
+  }
+  state.simRounds = simRounds;
+  state.simScores = simScores;
+  simMode = true;
+  document.getElementById('simBar').style.display = '';
+  closeModal('simModal');
+  render();
+  showToast(`🧪 ${month}월 가상 라운드 적용 (저장되지 않음)`, 'success');
+}
+
+function resetSimulation() {
+  state.simRounds = [];
+  state.simScores = [];
+  render();
+  showToast('가상 라운드를 모두 지웠습니다', 'success');
+}
+
+function endSimulation(silent) {
+  const wasActive = simMode;
+  state.simRounds = [];
+  state.simScores = [];
+  simMode = false;
+  const bar = document.getElementById('simBar');
+  if (bar) bar.style.display = 'none';
+  if (!wasActive) return;
+  render();
+  if (!silent) showToast('시뮬레이션을 종료했습니다', 'success');
+}
+
 function renderTeams() {
   const c = document.getElementById('teamsContainer');
   c.innerHTML = '';
@@ -1427,7 +1634,7 @@ function renderTeams() {
 
 function buildTeamCard(team) {
   const members = state.members.filter(m => m.team_id === team.id).sort((a,b) => a.order - b.order);
-  const rounds  = state.rounds.filter(r => r.team_id === team.id && r.year === selectedYear).sort((a,b) => {
+  const rounds  = allRounds().filter(r => r.team_id === team.id && r.year === selectedYear).sort((a,b) => {
     if (a.date && b.date) return new Date(a.date) - new Date(b.date);
     return parseInt(a.month) - parseInt(b.month);
   });
@@ -1458,7 +1665,7 @@ function buildTable(team, members, rounds) {
   } else {
     for (const round of rounds) {
       const scoreMap = {};
-      state.scores.filter(s => s.round_id === round.id).forEach(s => scoreMap[s.member_id] = s);
+      allScores().filter(s => s.round_id === round.id).forEach(s => scoreMap[s.member_id] = s);
 
       let rank1 = null, rank2 = null;
       if (round.is_official) {
@@ -1466,6 +1673,27 @@ function buildTable(team, members, rounds) {
           .filter(x => x.score != null).sort((a,b) => a.score - b.score);
         rank1 = valid[0]?.score;
         rank2 = valid.filter(x => x.score !== rank1)[0]?.score;
+      }
+
+      if (round.is_sim) {
+        // 가상 행: 표시만, 편집·토글·삭제 불가
+        let row = `<tr class="sim-row">`;
+        row += `<td class="month-cell">${round.month}<span class="${round.is_official ? 'badge-official' : 'badge-unofficial'} badge-static">${round.is_official ? '공식' : '비공식'}</span>`
+          + `<span class="${round.is_double ? 'badge-double' : 'badge-single'}">${round.is_double ? '2배' : '1배'}</span><span class="badge-sim">시뮬</span></td>`;
+        for (const m of members) {
+          const sc = scoreMap[m.id];
+          const absent = !sc || sc.absent;
+          const score = sc?.score;
+          let cls = '';
+          if (score != null && !absent && round.is_official) {
+            if (score === rank1) cls = 'score-gold';
+            else if (score === rank2) cls = 'score-silver';
+          }
+          row += `<td class="${cls}">${absent ? '<span class="score-absent">·</span>' : (score ?? '-')}</td>`;
+        }
+        row += `<td class="note-cell">${round.note}</td><td class="del-cell"><span class="sim-label">가상</span></td></tr>`;
+        tbody += row;
+        continue;
       }
 
       let row = `<tr>`;
@@ -1521,7 +1749,7 @@ function computeTally(members, rounds, rank) {
   const tally = {};
   for (const round of rounds) {
     const scoreMap = {};
-    state.scores.filter(s => s.round_id === round.id).forEach(s => scoreMap[s.member_id] = s);
+    allScores().filter(s => s.round_id === round.id).forEach(s => scoreMap[s.member_id] = s);
     const valid = members.map(m => ({ id: m.id, score: scoreMap[m.id]?.score }))
       .filter(x => x.score != null).sort((a,b) => a.score - b.score);
     const weight = round.is_double ? 2 : 1;
@@ -1543,7 +1771,7 @@ function renderLeader() {
   const stats = [];
   for (const m of state.members) {
     const team = state.teams.find(t => t.id === m.team_id);
-    const teamRounds  = state.rounds.filter(r => r.team_id === m.team_id && r.is_official && r.year === selectedYear);
+    const teamRounds  = allRounds().filter(r => r.team_id === m.team_id && r.is_official && r.year === selectedYear);
     const teamMembers = state.members.filter(x => x.team_id === m.team_id);
     const t1 = computeTally(teamMembers, teamRounds, 1);
     const t2 = computeTally(teamMembers, teamRounds, 2);
@@ -1596,8 +1824,8 @@ function renderLeader() {
 }
 
 function getFinalDecRounds() {
-  return state.rounds.filter(r => r.year === selectedYear && r.is_official && parseInt(r.month) === 12 &&
-    state.scores.filter(s => s.round_id === r.id && !s.absent && s.score != null).length >= 2);
+  return allRounds().filter(r => r.year === selectedYear && r.is_official && parseInt(r.month) === 12 &&
+    allScores().filter(s => s.round_id === r.id && !s.absent && s.score != null).length >= 2);
 }
 
 // 받침 여부에 따라 '로'/'으로' (ㄹ 받침은 '로')
@@ -1621,7 +1849,7 @@ function renderFinalComment(allStats, decRounds) {
   const teamMembers = state.members.filter(m => team2 && m.team_id === team2.id);
   const teamDec = decRounds.filter(r => r.team_id === team2.id);
   const decIds = new Set(teamDec.map(r => r.id));
-  const preRounds = state.rounds.filter(r => r.team_id === team2.id && r.is_official && r.year === year && !decIds.has(r.id));
+  const preRounds = allRounds().filter(r => r.team_id === team2.id && r.is_official && r.year === year && !decIds.has(r.id));
   const pre1 = computeTally(teamMembers, preRounds, 1), pre2 = computeTally(teamMembers, preRounds, 2);
   const dec1 = computeTally(teamMembers, teamDec, 1),   dec2 = computeTally(teamMembers, teamDec, 2);
   const decLabel = teamDec.length && teamDec.every(r => r.is_double) ? '12월 2배 경기' : '12월 경기';
@@ -1771,6 +1999,7 @@ function renderLeaderComment(rank1Group, rank2Group, maxWins, allStats) {
 // 인라인 편집
 // ═══════════════════════════════════════════
 function editCell(td, type, roundId, memberId) {
+  if (simBlocked()) return;
   if (td.querySelector('input')) return;
   const origHTML = td.innerHTML;
   const currentText = td.innerText.trim();
@@ -1815,6 +2044,7 @@ function editCell(td, type, roundId, memberId) {
 }
 
 async function upsertScore(roundId, memberId, score, absent) {
+  if (simMode) return;
   const ex = state.scores.find(s => s.round_id === roundId && s.member_id === memberId);
   if (ex) {
     ex.score = score; ex.absent = absent;
@@ -1896,6 +2126,7 @@ async function openHistoryModal() {
 }
 
 async function updateRoundField(roundId, field, value) {
+  if (simMode) return;
   const round = state.rounds.find(r => r.id === roundId);
   if (!round) return;
   round[field] = value;
@@ -1907,6 +2138,7 @@ async function updateRoundField(roundId, field, value) {
 }
 
 async function toggleOfficial(roundId) {
+  if (simBlocked()) return;
   const round = state.rounds.find(r => r.id === roundId);
   if (!round) return;
   round.is_official = !round.is_official;
@@ -1917,7 +2149,7 @@ async function toggleOfficial(roundId) {
 
 let _togglingDouble = false;
 async function toggleDouble(roundId) {
-  if (!isAdmin() || _togglingDouble) return;
+  if (!isAdmin() || _togglingDouble || simBlocked()) return;
   const round = state.rounds.find(r => r.id === roundId);
   if (!round) return;
   _togglingDouble = true;
@@ -1942,6 +2174,7 @@ async function toggleDouble(roundId) {
 // 라운드 추가
 // ═══════════════════════════════════════════
 function openRoundModal(teamId) {
+  if (simBlocked()) return;
   const team    = state.teams.find(t => t.id === teamId);
   const members = state.members.filter(m => m.team_id === teamId).sort((a,b) => a.order - b.order);
   document.getElementById('roundTeamId').value   = teamId;
@@ -1983,6 +2216,7 @@ function toggleAbsent(mid) {
 }
 
 async function saveRound() {
+  if (simBlocked()) return;
   const teamId    = parseInt(document.getElementById('roundTeamId').value);
   const month     = document.getElementById('roundMonth').value;
   const date      = document.getElementById('roundDate').value || null;
@@ -2018,6 +2252,7 @@ async function saveRound() {
 }
 
 async function deleteRound(roundId) {
+  if (simBlocked()) return;
   if (!confirm('이 라운드를 삭제할까요?')) return;
   state.scores = state.scores.filter(s => s.round_id !== roundId);
   state.rounds = state.rounds.filter(r => r.id !== roundId);
@@ -2032,6 +2267,7 @@ async function deleteRound(roundId) {
 // 설정 (멤버 추가/삭제 포함)
 // ═══════════════════════════════════════════
 function openSettingsModal() {
+  if (simBlocked()) return;
   switchSettingsTab('users');
   openModal('settingsModal');
 }
@@ -2136,6 +2372,7 @@ function renderSettingsContent() {
 }
 
 async function addMember(teamId) {
+  if (simBlocked()) return;
   const input = document.getElementById(`newmember_${teamId}`);
   const name  = input?.value.trim();
   if (!name) { showToast('이름을 입력해주세요', 'error'); return; }
@@ -2157,6 +2394,7 @@ async function addMember(teamId) {
 }
 
 async function deleteMember(memberId, name) {
+  if (simBlocked()) return;
   if (!confirm(`'${name}' 멤버를 삭제할까요?\n(해당 멤버의 점수도 모두 삭제됩니다)`)) return;
   state.scores  = state.scores.filter(s => s.member_id !== memberId);
   state.members = state.members.filter(m => m.id !== memberId);
@@ -2170,6 +2408,7 @@ async function deleteMember(memberId, name) {
 }
 
 async function saveSettings() {
+  if (simBlocked()) return;
   for (const m of state.members) {
     const inp = document.getElementById(`mn_${m.id}`);
     if (!inp) continue;
