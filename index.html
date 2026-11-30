@@ -230,6 +230,13 @@
     border-radius: 6px; padding: 1px 7px; font-size: 0.68rem; font-weight: 700;
     margin-left: 4px; vertical-align: middle; user-select: none;
   }
+  .badge-single {
+    display: inline-block; background: #EEF1F4; color: #9AA8B4;
+    border-radius: 6px; padding: 0 5px; font-size: 0.6rem; font-weight: 700;
+    border: 1px solid #DCE3EA; margin-left: 4px; vertical-align: middle; user-select: none;
+  }
+  .badge-mult-toggle { cursor: pointer; transition: opacity 0.18s; }
+  .badge-mult-toggle:hover { opacity: 0.75; }
 
   /* 인라인 편집 */
   .editable { cursor: pointer; }
@@ -630,19 +637,19 @@
 <main>
   <div id="teamsContainer"></div>
   <div class="leader-section">
-    <div class="leader-title">🏆 <span id="leaderYearLabel">2026</span> 시즌 현재 리더</div>
+    <div class="leader-title">🏆 <span id="leaderYearLabel">2026</span> <span id="leaderTitleSuffix">시즌 현재 리더</span></div>
     <div class="leader-sub">※ 공식 경기 기준 (2배 경기 적용)</div>
     <div class="leader-grid">
       <div class="leader-card gold-card">
         <div class="leader-medal">🥇</div>
-        <div class="leader-rank">시즌 1위</div>
+        <div class="leader-rank" id="leader1-rank">시즌 1위</div>
         <div class="leader-name" id="leader1-name">-</div>
         <div class="leader-stat" id="leader1-stat"></div>
         <div class="leader-team" id="leader1-team"></div>
       </div>
       <div class="leader-card silver-card">
         <div class="leader-medal">🥈</div>
-        <div class="leader-rank">시즌 2위</div>
+        <div class="leader-rank" id="leader2-rank">시즌 2위</div>
         <div class="leader-name" id="leader2-name">-</div>
         <div class="leader-stat" id="leader2-stat"></div>
         <div class="leader-team" id="leader2-team"></div>
@@ -683,11 +690,17 @@
         <label class="radio-label"><input type="radio" name="isOfficial" value="true" checked> 공식 경기</label>
         <label class="radio-label"><input type="radio" name="isOfficial" value="false"> 비공식</label>
       </div>
-      <label class="radio-label" style="margin-top:8px"><input type="checkbox" id="roundIsDouble"> 2배 경기 (우승·준우승 2회로 집계)</label>
+    </div>
+    <div class="form-row">
+      <label>배수</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="roundMultiplier" value="1" checked> 1배 경기</label>
+        <label class="radio-label"><input type="radio" name="roundMultiplier" value="2"> 2배 경기 (우승·준우승 2회로 집계)</label>
+      </div>
     </div>
     <div class="form-row">
       <label>월</label>
-      <select id="roundMonth">
+      <select id="roundMonth" onchange="onRoundMonthChange()">
         <option value="">월 선택</option>
         <option value="4">4월</option><option value="5">5월</option>
         <option value="6">6월</option><option value="7">7월</option>
@@ -1459,7 +1472,10 @@ function buildTable(team, members, rounds) {
       const officialBadge = round.is_official
         ? `<span class="badge-official" onclick="toggleOfficial(${round.id});event.stopPropagation()" title="클릭해서 비공식으로 변경">공식</span>`
         : `<span class="badge-unofficial" onclick="toggleOfficial(${round.id});event.stopPropagation()" title="클릭해서 공식으로 변경">비공식</span>`;
-      const doubleBadge = round.is_double ? `<span class="badge-double" title="우승·준우승 2회로 집계">2배</span>` : '';
+      const multToggle = isAdmin() ? ` badge-mult-toggle" onclick="toggleDouble(${round.id});event.stopPropagation()` : '';
+      const doubleBadge = round.is_double
+        ? `<span class="badge-double${multToggle}" title="우승·준우승 2회로 집계${isAdmin() ? ' (클릭해서 1배로 변경)' : ''}">2배</span>`
+        : `<span class="badge-single${multToggle}" title="1배 경기${isAdmin() ? ' (클릭해서 2배로 변경)' : ''}">1배</span>`;
       row += `<td class="month-cell editable" ondblclick="editCell(this,'month',${round.id})">${round.month}${officialBadge}${doubleBadge}</td>`;
 
       for (const m of members) {
@@ -1548,6 +1564,13 @@ function renderLeader() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const uniqTeams = arr => [...new Set(arr.map(s => s.team).filter(Boolean))].join(' · ');
 
+  // 시즌 최종 결산 전환: 선택 연도에 12월 공식 라운드가 있고 점수 2명 이상 입력 (배수 무관)
+  const decRounds = getFinalDecRounds();
+  const isFinal = decRounds.length > 0;
+  set('leaderTitleSuffix', isFinal ? '시즌 최종 결산' : '시즌 현재 리더');
+  set('leader1-rank', isFinal ? (rank1Group.length > 1 ? '시즌 공동 우승' : '시즌 우승') : '시즌 1위');
+  set('leader2-rank', isFinal ? (rank2Group.length > 1 ? '시즌 공동 준우승' : '시즌 준우승') : '시즌 2위');
+
   if (rank1Group.length) {
     set('leader1-name', rank1Group.map(s => s.name).join(' · '));
     const s1 = rank1Group[0].seconds;
@@ -1568,7 +1591,117 @@ function renderLeader() {
     set('leader2-name', '-'); set('leader2-stat', ''); set('leader2-team', '');
   }
 
-  renderLeaderComment(rank1Group, rank2Group, maxWins, stats);
+  if (isFinal) renderFinalComment(stats, decRounds);
+  else renderLeaderComment(rank1Group, rank2Group, maxWins, stats);
+}
+
+function getFinalDecRounds() {
+  return state.rounds.filter(r => r.year === selectedYear && r.is_official && parseInt(r.month) === 12 &&
+    state.scores.filter(s => s.round_id === r.id && !s.absent && s.score != null).length >= 2);
+}
+
+// 받침 여부에 따라 '로'/'으로' (ㄹ 받침은 '로')
+function josaRo(word) {
+  const code = word.charCodeAt(word.length - 1) - 0xAC00;
+  if (code < 0 || code > 11171) return '로';
+  const jong = code % 28;
+  return (jong === 0 || jong === 8) ? '로' : '으로';
+}
+
+function renderFinalComment(allStats, decRounds) {
+  const el = document.getElementById('leaderComment');
+  if (!el) return;
+
+  // 2조(남자팀)만 대상
+  const team2 = state.teams.find(t => t.order === 2);
+  const stats = allStats.filter(s => team2 && s.team === team2.name);
+  if (!stats.length) { el.innerHTML = ''; return; }
+
+  const year = selectedYear;
+  const teamMembers = state.members.filter(m => team2 && m.team_id === team2.id);
+  const teamDec = decRounds.filter(r => r.team_id === team2.id);
+  const decIds = new Set(teamDec.map(r => r.id));
+  const preRounds = state.rounds.filter(r => r.team_id === team2.id && r.is_official && r.year === year && !decIds.has(r.id));
+  const pre1 = computeTally(teamMembers, preRounds, 1), pre2 = computeTally(teamMembers, preRounds, 2);
+  const dec1 = computeTally(teamMembers, teamDec, 1),   dec2 = computeTally(teamMembers, teamDec, 2);
+  const decLabel = teamDec.length && teamDec.every(r => r.is_double) ? '12월 2배 경기' : '12월 경기';
+  const pre = s => ({ wins: pre1[s.id] || 0, seconds: pre2[s.id] || 0 });
+
+  // 순위: 1위 횟수 → 2위 횟수, 완전 동률은 같은 그룹
+  const sorted = [...stats].sort((a, b) => b.wins - a.wins || b.seconds - a.seconds);
+  const groups = [];
+  for (const s of sorted) {
+    const g = groups[groups.length - 1];
+    if (g && g[0].wins === s.wins && g[0].seconds === s.seconds) g.push(s); else groups.push([s]);
+  }
+  const nm = s => `<strong>${s.name}</strong>`;
+  const names = g => g.map(nm).join('·');
+  const rec = s => s.wins === 0 && s.seconds === 0 ? '기록 없음'
+    : s.wins > 0 ? `${s.wins}승` + (s.seconds > 0 ? ` ${s.seconds}준우승` : '') : `준우승 ${s.seconds}회`;
+  const recRo = s => rec(s) + josaRo(rec(s));
+
+  const G1 = groups[0], G2 = groups[1] || [], rest = groups.slice(2);
+  const L = G1[0], R = G2[0];
+  const lines = [];
+
+  // 우승
+  if (G1.length > 1) {
+    lines.push(`🏆 ${year} 시즌 최종 결산! 시즌 공동 우승은 ${names(G1)}님, 나란히 ${recRo(L)} 정상을 나눠 가졌습니다.`);
+  } else {
+    const preSorted = [...stats].sort((a, b) => pre(b).wins - pre(a).wins || pre(b).seconds - pre(a).seconds);
+    const p0 = pre(preSorted[0]);
+    const wasLeader = pre(L).wins === p0.wins && pre(L).seconds === p0.seconds;
+    let line = `🏆 ${year} 시즌 최종 결산! 시즌 우승은 ${nm(L)}님, ${recRo(L)} ${wasLeader ? '왕좌를 지켜냈습니다.' : '역전 우승을 차지했습니다.'}`;
+    if (R) {
+      const winsTie = L.wins === R.wins;
+      const tbr = `준우승 횟수(${L.seconds}회 대 ${R.seconds}회)에서 앞서`;
+      if (winsTie && dec2[L.id]) {
+        line += ` ${decLabel}에서 준우승 ${dec2[L.id]}회를 보태 ${names(G2)}님과 ${L.wins}승 동률을 만든 뒤, ${tbr} 우승을 확정했습니다.`;
+      } else if (dec1[L.id]) {
+        line += ` ${decLabel} 우승까지 더하며 ` + (winsTie ? `${names(G2)}님과 ${L.wins}승 동률 속 ${tbr}` : `${names(G2)}님을 ${L.wins - R.wins}승 차로 따돌리고`) + ' 우승을 확정했습니다.';
+      } else if (dec2[L.id]) {
+        line += ` ${decLabel} 준우승 ${dec2[L.id]}회를 보태 ${names(G2)}님을 ${L.wins - R.wins}승 차로 따돌리고 우승을 확정했습니다.`;
+      } else if (winsTie) {
+        line += ` ${names(G2)}님과 ${L.wins}승 동률이었지만 ${tbr} 우승을 확정했습니다.`;
+      } else {
+        line += ` ${names(G2)}님을 ${L.wins - R.wins}승 차로 따돌리고 우승을 확정했습니다.`;
+      }
+    }
+    lines.push(line);
+  }
+
+  // 준우승
+  if (R) {
+    let line = `🥈 ${G2.length > 1 ? '공동 준우승' : '준우승'}은 ${names(G2)}님!`;
+    if (G2.length > 1) {
+      line += ` 나란히 ${recRo(R)} 시즌을 마무리했습니다.`;
+    } else if (!teamDec.length) {
+      line += ` ${recRo(R)} 시즌 2위에 올랐습니다.`;
+    } else if (dec1[R.id]) {
+      const p = pre(R);
+      if (p.wins === 0 && p.seconds > 0) line += ` 시즌 내내 준우승만 쌓다가 ${decLabel}를 우승해 0승에서 ${R.wins}승까지 올라서며 마지막까지 우승 경쟁을 펼쳤습니다.`;
+      else if (p.wins === 0) line += ` ${decLabel} 우승 한 번으로 0승에서 ${R.wins}승까지 올라서며 극적인 마무리를 보여줬습니다.`;
+      else line += ` ${decLabel} 우승으로 ${p.wins}승에서 ${R.wins}승까지 끌어올리며 끝까지 추격했습니다.`;
+    } else if (dec2[R.id]) {
+      line += ` ${decLabel} 준우승으로 ${recRo(R)} 끝까지 2위 자리를 지켰습니다.`;
+    } else {
+      line += ` 12월에는 아쉬움이 남았지만 ${recRo(R)} 시즌 2위를 지켰습니다.`;
+    }
+    lines.push(line);
+  }
+
+  // 3위 이하
+  if (rest.length) {
+    // 우승·준우승 그룹 다음부터 3위, 4위 … (그룹 순서 기준)
+    const parts = rest.map((g, i) => {
+      const label = `${g.length > 1 ? '공동 ' : ''}${i + 3}위 ${names(g)}님은 ${recRo(g[0])} `;
+      return label + (i === 0 && rest.length > 1 ? '상위권을 지켰고' : '시즌을 마쳤습니다');
+    });
+    lines.push(`🥉 ${parts.join(', ')}. 내년 시즌 설욕전이 기대됩니다.`);
+  }
+
+  lines.push('🎉 올 한 해 함께 라운딩하며 웃어주신 모든 분께 감사드립니다. 健康！幸福！成功，成功，大成功！');
+  el.innerHTML = lines.join('<br>');
 }
 
 function renderLeaderComment(rank1Group, rank2Group, maxWins, allStats) {
@@ -1782,6 +1915,29 @@ async function toggleOfficial(roundId) {
   showToast(round.is_official ? '✅ 공식 경기로 변경됨' : '비공식으로 변경됨', 'success');
 }
 
+let _togglingDouble = false;
+async function toggleDouble(roundId) {
+  if (!isAdmin() || _togglingDouble) return;
+  const round = state.rounds.find(r => r.id === roundId);
+  if (!round) return;
+  _togglingDouble = true;
+  const prev = round.is_double;
+  round.is_double = !prev;
+  render();
+  if (sb) {
+    const { error } = await sb.from('rounds').update({ is_double: round.is_double }).eq('id', roundId);
+    if (error) {
+      round.is_double = prev;
+      render();
+      _togglingDouble = false;
+      showToast('배수 변경 실패: ' + error.message, 'error');
+      return;
+    }
+  }
+  _togglingDouble = false;
+  showToast(round.is_double ? '2배 경기로 변경됨' : '1배 경기로 변경됨', 'success');
+}
+
 // ═══════════════════════════════════════════
 // 라운드 추가
 // ═══════════════════════════════════════════
@@ -1795,7 +1951,7 @@ function openRoundModal(teamId) {
   document.getElementById('roundCourse').value   = '';
   document.getElementById('roundNote').value     = '';
   document.querySelector('input[name=isOfficial][value=true]').checked = true;
-  document.getElementById('roundIsDouble').checked = false;
+  document.querySelector('input[name=roundMultiplier][value="1"]').checked = true;
 
   const si = document.getElementById('scoreInputs');
   si.innerHTML = '';
@@ -1812,6 +1968,13 @@ function openRoundModal(teamId) {
   openModal('roundModal');
 }
 
+// 12월 선택 시 2배 자동 선택 (사용자가 다시 변경 가능), 다른 월이면 1배로 복귀
+function onRoundMonthChange() {
+  const month = document.getElementById('roundMonth').value;
+  const mult  = month === '12' ? '2' : '1';
+  document.querySelector(`input[name=roundMultiplier][value="${mult}"]`).checked = true;
+}
+
 function toggleAbsent(mid) {
   const ab  = document.getElementById(`ab_${mid}`).checked;
   const inp = document.getElementById(`sc_${mid}`);
@@ -1826,10 +1989,11 @@ async function saveRound() {
   const course    = document.getElementById('roundCourse').value.trim();
   const noteTxt   = document.getElementById('roundNote').value.trim();
   const isOfficial= document.querySelector('input[name=isOfficial]:checked').value === 'true';
-  const isDouble  = document.getElementById('roundIsDouble').checked;
+  const isDouble  = document.querySelector('input[name=roundMultiplier]:checked').value === '2';
   const note      = [course, noteTxt].filter(Boolean).join(' / ');
 
   if (!month) { showToast('월을 선택해주세요', 'error'); return; }
+  if (!confirm(`${month}월 · ${isOfficial ? '공식' : '비공식'} · ${isDouble ? '2배' : '1배'} 경기로 저장합니다.`)) return;
 
   const appRound = { id: nid(), team_id: teamId, month: month+'월', date, note, is_official: isOfficial, is_double: isDouble, year: selectedYear };
   if (sb) {
