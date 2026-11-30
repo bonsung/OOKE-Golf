@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오!오키은 GOLF</title>
+<meta property="og:title" content="오!오키은 GOLF 2026">
+<meta property="og:description" content="⛳ 시즌 리더보드 · 행복한 골프 가족">
+<meta property="og:url" content="https://bonsung.github.io/OOKE-Golf/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오!오키은 GOLF">
+<meta property="og:image" content="https://bonsung.github.io/OOKE-Golf/og-image.png">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta name="description" content="오!오키은 골프 모임 2026 시즌 리더보드">
+<meta name="theme-color" content="#2C5F8A">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg:       #F4F7FB;
+    --primary:  #2C5F8A;
+    --accent:   #5BA4CF;
+    --light:    #D6E8F7;
+    --mint:     #3AAFA9;
+    --gold:     #D4A017;
+    --silver:   #8A9BA8;
+    --text:     #1E2D3D;
+    --text2:    #4A6278;
+    --card:     #ffffff;
+    --border:   #D6E4F0;
+    --shadow:   0 4px 20px rgba(44,95,138,0.10);
+    --radius:   16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #2C5F8A, #5BA4CF);
+    box-shadow: 0 4px 16px rgba(44,95,138,0.25);
+  }
+  .header-inner {
+    max-width: 960px; margin: 0 auto;
+    padding: 20px 20px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .title-main {
+    font-size: 1.75rem; font-weight: 800;
+    color: #fff; letter-spacing: -0.5px; line-height: 1.1;
+  }
+  .title-sub { font-size: 0.82rem; color: rgba(255,255,255,0.8); margin-top: 3px; font-weight: 400; }
+  .title-slogan {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem; color: rgba(255,255,255,0.92);
+    letter-spacing: 0.5px; line-height: 1.1; white-space: nowrap;
+  }
+  .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .header-motto {
+    display: flex; align-items: center; gap: 7px;
+    color: rgba(255,255,255,0.92); font-size: 0.78rem; font-weight: 700;
+    white-space: nowrap; letter-spacing: 0.3px;
+  }
+  .header-actions {
+    background: rgba(30,58,82,0.4);
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .header-actions-inner {
+    max-width: 960px; margin: 0 auto;
+    padding: 0 20px; min-height: 36px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* ── MAIN ── */
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ── YEAR TABS ── */
+  .year-tabs {
+    max-width: 960px; margin: 0 auto; padding: 14px 16px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .year-tabs-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .year-tab {
+    padding: 7px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; border: 1.5px solid var(--border); background: #fff; color: var(--text2);
+    transition: all 0.18s; user-select: none;
+  }
+  .year-tab:hover { border-color: var(--accent); color: var(--primary); }
+  .year-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .year-tab-del {
+    margin-left: 7px; font-weight: 800; opacity: 0.75; cursor: pointer;
+  }
+  .year-tab-del:hover { opacity: 1; color: #FFB4B4; }
+  .year-tab-add {
+    padding: 7px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; border: 1.5px dashed var(--accent); background: rgba(91,164,207,0.08); color: var(--accent);
+    transition: all 0.18s; user-select: none;
+  }
+  .year-tab-add:hover { background: rgba(91,164,207,0.18); }
+
+  /* ── CARD ── */
+  .team-card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); margin-bottom: 24px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, #EBF4FC, #F4F7FB);
+    flex-wrap: wrap; gap: 8px;
+  }
+  .card-title {
+    font-size: 1.1rem; font-weight: 700; color: var(--primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-hint {
+    font-size: 0.75rem; color: var(--accent); font-weight: 500;
+    padding: 5px 12px; background: rgba(91,164,207,0.1); border-radius: 20px;
+    border: 1px solid rgba(91,164,207,0.25);
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    border: none; border-radius: 10px; cursor: pointer;
+    font-family: 'Pretendard', sans-serif; font-size: 0.8rem; font-weight: 700;
+    padding: 8px 14px; transition: all 0.18s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-primary   { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #24507A; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(44,95,138,0.3); }
+  .btn-accent    { background: var(--accent); color: #fff; }
+  .btn-accent:hover  { background: #4A93BB; transform: translateY(-1px); }
+  .btn-outline   { background: #fff; color: var(--primary); border: 1.5px solid var(--accent); }
+  .btn-outline:hover { background: #EBF4FC; }
+  .btn-ghost     { background: transparent; color: var(--text2); border: 1.5px solid var(--border); }
+  .btn-ghost:hover   { background: var(--bg); }
+  .btn-danger    { background: #E05555; color: #fff; }
+  .btn-danger:hover  { background: #C74444; }
+  .btn-sm        { padding: 5px 10px; font-size: 0.75rem; border-radius: 8px; }
+
+  /* 헤더 액션 버튼 (역할별 구분 색상) */
+  .header-btn {
+    border: none; border-radius: 8px; cursor: pointer; color: #fff;
+    font-family: 'Pretendard', sans-serif; font-size: 0.78rem; font-weight: 700;
+    padding: 6px 14px; display: inline-flex; align-items: center; gap: 5px;
+    transition: filter 0.18s, transform 0.18s;
+  }
+  .header-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .header-btn-info     { background: #5BA4CF; }
+  .header-btn-settings { background: #7EB8A4; }
+  .header-btn-history  { background: #8FA3B1; }
+  .header-btn-logout   { background: transparent; border: 1.5px solid #fff; }
+  .header-btn-logout:hover { background: rgba(255,255,255,0.15); }
+
+  /* 게시판 버튼 */
+  .btn-board {
+    background: #C9A84C; color: #fff; border: none; border-radius: 20px;
+    padding: 7px 16px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    font-family: 'Pretendard', sans-serif; display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: 0 3px 10px rgba(201,168,76,0.35); transition: all 0.18s;
+  }
+  .btn-board:hover { background: #D9BB63; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(201,168,76,0.45); }
+
+  /* 라운드 추가 버튼 */
+  .btn-round-add {
+    background: var(--primary); color: #fff; border: none; border-radius: 10px;
+    padding: 6px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    font-family: 'Pretendard', sans-serif; display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.18s, transform 0.18s;
+  }
+  .btn-round-add:hover { background: var(--accent); transform: translateY(-1px); }
+  .btn-round-add .plus-icon { font-size: 1.05rem; font-weight: 800; line-height: 1; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 500px; }
+  th {
+    background: var(--primary); color: #fff;
+    font-size: 0.78rem; font-weight: 700;
+    padding: 9px 10px; text-align: center; white-space: nowrap;
+  }
+  td {
+    padding: 8px 10px; text-align: center; font-size: 0.84rem;
+    border-bottom: 1px solid #EBF0F5;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #F0F6FC; }
+
+  .score-gold   { color: var(--gold); font-weight: 800; }
+  .score-silver { color: var(--silver); font-weight: 700; }
+  .score-absent { color: #8FA8BC; font-style: normal; font-size: 0.84rem; font-weight: 600; }
+
+  .tally-row td {
+    background: #EBF4FC; font-weight: 700; font-size: 0.8rem;
+    border-top: 1.5px solid var(--light); color: var(--primary);
+  }
+  .tally-label { text-align: left; padding-left: 14px; color: var(--text2); font-size: 0.76rem; }
+
+  .month-cell { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.82rem; }
+  .note-cell  { font-size: 0.76rem; color: var(--text2); min-width: 90px; max-width: 160px; }
+  .del-cell   { width: 30px; }
+  .del-btn    { background: none; border: none; cursor: pointer; color: #B0BEC5; font-size: 0.9rem; line-height: 1; }
+  .del-btn:hover { color: #E05555; }
+
+  /* 공식/비공식 뱃지 (클릭 토글 가능) */
+  .badge-unofficial {
+    display: inline-block; background: #EBF0F5; color: var(--text2);
+    border-radius: 6px; padding: 1px 7px; font-size: 0.68rem; font-weight: 700;
+    border: 1px solid #C9D8E8; margin-left: 4px; vertical-align: middle;
+    cursor: pointer; transition: all 0.18s; user-select: none;
+  }
+  .badge-unofficial:hover { background: #D6E4F0; color: var(--primary); }
+  .badge-official {
+    display: inline-block; background: rgba(44,95,138,0.1); color: var(--primary);
+    border-radius: 6px; padding: 1px 7px; font-size: 0.68rem; font-weight: 700;
+    border: 1px solid var(--light); margin-left: 4px; vertical-align: middle;
+    cursor: pointer; transition: all 0.18s; user-select: none;
+  }
+  .badge-official:hover { background: rgba(44,95,138,0.2); }
+  .badge-double {
+    display: inline-block; background: #C9A84C; color: #fff;
+    border-radius: 6px; padding: 1px 7px; font-size: 0.68rem; font-weight: 700;
+    margin-left: 4px; vertical-align: middle; user-select: none;
+  }
+  .badge-single {
+    display: inline-block; background: #EEF1F4; color: #9AA8B4;
+    border-radius: 6px; padding: 0 5px; font-size: 0.6rem; font-weight: 700;
+    border: 1px solid #DCE3EA; margin-left: 4px; vertical-align: middle; user-select: none;
+  }
+  .badge-mult-toggle { cursor: pointer; transition: opacity 0.18s; }
+  .badge-mult-toggle:hover { opacity: 0.75; }
+
+  /* 시뮬레이션 (메모리 전용 가상 라운드) */
+  .badge-sim {
+    display: inline-block; background: #7B61C9; color: #fff;
+    border-radius: 6px; padding: 1px 6px; font-size: 0.62rem; font-weight: 700;
+    margin-left: 4px; vertical-align: middle; user-select: none;
+  }
+  .badge-static { cursor: default !important; }
+  tr.sim-row td { background: #F3EFFC; }
+  .sim-label { font-size: 0.68rem; font-weight: 700; color: #7B61C9; }
+  .year-tabs-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-sim {
+    background: #fff; color: #7B61C9; border: 1.5px solid #7B61C9; border-radius: 20px;
+    padding: 6px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    font-family: 'Pretendard', sans-serif; transition: all 0.18s;
+  }
+  .btn-sim:hover { background: #F3EFFC; }
+  .sim-bar {
+    position: sticky; top: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    background: #7B61C9; color: #fff; padding: 9px 16px; font-size: 0.82rem; font-weight: 700;
+    overflow-wrap: break-word; word-break: break-word;
+  }
+  .sim-bar button {
+    background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 14px; padding: 4px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    font-family: 'Pretendard', sans-serif;
+  }
+  .sim-bar button:hover { background: rgba(255,255,255,0.3); }
+
+  /* 인라인 편집 */
+  .editable { cursor: pointer; }
+  .editable:hover { background: #D6E8F7 !important; border-radius: 4px; }
+  input.inline-edit {
+    width: 100%; border: 2px solid var(--accent); border-radius: 6px;
+    padding: 3px 6px; font-size: 0.84rem; text-align: center;
+    font-family: 'Pretendard', sans-serif; outline: none; background: #EBF4FC;
+  }
+
+  /* ── LEADER ── */
+  .leader-section {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px 20px;
+    border: 1px solid var(--border);
+  }
+  .leader-title {
+    font-size: 1.2rem; font-weight: 800; color: var(--primary);
+    text-align: center; margin-bottom: 6px;
+  }
+  .leader-sub {
+    font-size: 0.74rem; color: var(--text2); text-align: center;
+    margin-bottom: 18px; font-weight: 400;
+  }
+  .leader-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .leader-card { border-radius: 12px; padding: 18px 14px; text-align: center; border: 2px solid transparent; }
+  .leader-card.gold-card   { background: linear-gradient(135deg,#FFF8E6,#FFF0C0); border-color: #D4A017; }
+  .leader-card.silver-card { background: linear-gradient(135deg,#F0F4F8,#E4ECF4); border-color: #8A9BA8; }
+  .leader-medal  { font-size: 1.8rem; margin-bottom: 5px; }
+  .leader-rank   { font-size: 0.68rem; font-weight: 700; color: var(--text2); margin-bottom: 4px; letter-spacing: 1px; }
+  .leader-name   { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+  .leader-stat   { font-size: 0.73rem; color: var(--text2); margin-top: 3px; }
+  .leader-team   { font-size: 0.7rem; color: var(--primary); font-weight: 700; margin-top: 2px; }
+  .leader-comment {
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #EAF3FC, #F4F7FB);
+    border-left: 4px solid #FF7A45;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.75;
+    color: #2C5F8A;
+    letter-spacing: -0.2px;
+  }
+  .leader-comment strong {
+    color: #FF7A45;
+    font-weight: 800;
+  }
+  .leader-comment .comment-cheer {
+    color: #1E9E6B;
+    font-weight: 800;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(20,40,60,0.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; padding: 16px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+  .modal {
+    background: #fff; border-radius: 18px; padding: 26px 22px;
+    width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(20,40,60,0.18);
+    transform: translateY(18px); transition: transform 0.22s;
+  }
+  .modal-overlay.active .modal { transform: translateY(0); }
+  .modal h2 { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .form-row { margin-bottom: 13px; }
+  .form-row label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text2); margin-bottom: 5px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 9px 12px; font-size: 0.88rem; font-family: 'Pretendard', sans-serif;
+    outline: none; transition: border-color 0.18s; background: #F9FBFD; color: var(--text);
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--accent); background: #fff; }
+  .form-row input:disabled { background: #EEF2F6; color: #B0BEC5; }
+  .radio-group { display: flex; gap: 12px; margin-top: 2px; }
+  .radio-label { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; cursor: pointer; color: var(--text); font-weight: 500; }
+  .radio-label input[type=radio] { accent-color: var(--primary); width: 15px; height: 15px; }
+  .score-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .score-input-item label { color: var(--primary); }
+  .absent-check { display: flex; align-items: center; gap: 6px; margin-top: 5px; cursor: pointer; font-size: 0.78rem; color: var(--text2); }
+  .absent-check input[type=checkbox] { accent-color: var(--primary); width: 14px; height: 14px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .divider { border: none; border-top: 1.5px dashed var(--border); margin: 14px 0; }
+
+  /* 설정 모달 탭 */
+  .settings-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1.5px solid var(--border); }
+  .settings-tab {
+    flex: 1; padding: 10px 12px; background: none; border: none; cursor: pointer;
+    font-family: 'Pretendard', sans-serif; font-size: 0.86rem; font-weight: 700; color: var(--text2);
+    border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; transition: all 0.18s;
+  }
+  .settings-tab:hover { color: var(--primary); }
+  .settings-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* 설정 모달 멤버 행 */
+  .member-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .member-row label { font-size: 0.76rem; color: var(--text2); min-width: 36px; font-weight: 600; }
+  .member-row input {
+    flex: 1; border: none; border-bottom: 1px solid #D0E0EC;
+    border-radius: 0; background: transparent;
+    padding: 6px 4px; font-size: 0.88rem;
+    font-family: 'Pretendard', sans-serif; outline: none;
+    color: var(--text); transition: border-color 0.18s;
+  }
+  .member-row input:focus { border-bottom: 1.5px solid #5BA4CF; }
+  .btn-del-member {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #E8F0F8; color: #2C5F8A;
+    border: none; cursor: pointer; font-size: 0.85rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.18s; font-weight: 700; line-height: 1;
+  }
+  .btn-del-member:hover { background: #FF6B6B; color: #fff; }
+  .add-member-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .add-member-row input { flex: 1; border: 1.5px dashed var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 0.85rem; font-family: 'Pretendard', sans-serif; outline: none; background: #F0F7FD; color: var(--text); }
+  .add-member-row input:focus { border-style: solid; border-color: var(--primary); background: #fff; }
+
+  /* ── AUTH ── */
+  .auth-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #2C5F8A, #5BA4CF); padding: 20px;
+  }
+  .auth-card {
+    background: #fff; border-radius: 20px; box-shadow: 0 24px 64px rgba(20,40,60,0.25);
+    padding: 34px 30px; width: 100%; max-width: 380px; text-align: center;
+  }
+  .auth-title { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 10px; }
+  .auth-sub { font-size: 0.78rem; color: var(--text2); margin-bottom: 22px; }
+  .auth-card .form-row { text-align: left; }
+  .auth-error { color: #E05555; font-size: 0.78rem; min-height: 16px; margin: 2px 0 12px; text-align: left; font-weight: 600; }
+  .auth-switch { margin-top: 16px; font-size: 0.8rem; color: var(--text2); }
+  .auth-switch a { color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: none; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  /* ── BOARD ── */
+  .board-modal {
+    width: 85vw; max-width: 85vw; height: 85vh; max-height: 85vh;
+    display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  }
+  .board-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .board-header h2 { margin: 0; }
+  .board-body { flex: 1; overflow-y: auto; padding: 18px 24px; }
+  .btn-close-board { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text2); line-height: 1; }
+  .btn-close-board:hover { color: #E05555; }
+
+  .post-list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    transition: background 0.15s; border-radius: 8px;
+  }
+  .post-list-item:hover { background: #F0F6FC; }
+  .post-list-title { font-weight: 700; color: var(--text); font-size: 0.94rem; }
+  .post-list-meta { font-size: 0.76rem; color: var(--text2); margin-top: 3px; }
+  .post-list-preview { font-size: 0.82rem; color: #5A7A94; margin-top: 4px; }
+  .post-list-comment-count { font-size: 0.76rem; color: var(--accent); font-weight: 700; white-space: nowrap; margin-left: 12px; }
+  .board-empty { text-align: center; color: #B0BEC5; padding: 60px 20px; }
+
+  .post-detail-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+  .post-detail-meta { font-size: 0.78rem; color: var(--text2); margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1.5px dashed var(--border); }
+  .post-detail-content { white-space: pre-wrap; line-height: 1.6; font-size: 0.92rem; color: var(--text); margin-bottom: 20px; }
+  .post-actions { display: flex; gap: 8px; margin-bottom: 18px; }
+
+  .comment-item { padding: 10px 0; border-bottom: 1px solid #EBF0F5; }
+  .comment-meta { font-size: 0.74rem; color: var(--text2); display: flex; align-items: center; justify-content: space-between; }
+  .comment-content { font-size: 0.86rem; color: var(--text); margin-top: 4px; white-space: pre-wrap; }
+
+  @media (max-width: 700px) {
+    .board-modal { width: 96vw; max-width: 96vw; height: 92vh; max-height: 92vh; }
+    .board-body { padding: 14px 16px; }
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #1E3A52; color: #fff; text-align: center;
+    padding: 14px 16px; min-height: 80px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  }
+  .footer-brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.9rem; }
+  .footer-copy { font-size: 0.76rem; color: rgba(255,255,255,0.75); }
+  .footer-powered { font-size: 0.7rem; color: rgba(255,255,255,0.55); }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(70px);
+    background: #1E2D3D; color: #fff; padding: 11px 22px; border-radius: 30px;
+    font-size: 0.84rem; font-weight: 600; z-index: 9999;
+    transition: transform 0.28s ease; pointer-events: none; white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.success { background: var(--mint); }
+  #toast.error   { background: #E05555; }
+
+  /* ── LOADING ── */
+  .loading-overlay {
+    position: fixed; inset: 0; background: rgba(244,247,251,0.92);
+    display: flex; align-items: center; justify-content: center; z-index: 500; transition: opacity 0.3s;
+  }
+  .spinner { width: 42px; height: 42px; border: 4px solid var(--light); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-row td { color: #B0BEC5; font-style: italic; padding: 22px; font-size: 0.84rem; }
+  .badge-cnt { display: inline-block; background: var(--light); color: var(--primary); border-radius: 20px; padding: 1px 9px; font-size: 0.7rem; font-weight: 700; margin-left: 6px; }
+
+  @media (max-width: 600px) {
+    .title-main { font-size: 1.3rem; }
+    .leader-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card-header { flex-direction: column; align-items: flex-start; }
+    .modal { padding: 18px 14px; }
+    .score-inputs { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 380px) { .leader-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div style="text-align:center">
+    <div class="spinner"></div>
+    <p style="margin-top:12px;color:var(--primary);font-weight:700;font-size:0.88rem">데이터 불러오는 중...</p>
+  </div>
+</div>
+
+<!-- 로그인/회원가입 화면 -->
+<div class="auth-screen" id="authScreen" style="display:none">
+  <div class="auth-card">
+    <svg width="52" height="52" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto;display:block">
+      <rect x="4" y="68" width="72" height="8" rx="4" fill="#4CAF50"/>
+      <path d="M10 68 Q12 63 14 68M20 68 Q22 62 24 68M35 68 Q37 61 39 68M50 68 Q52 63 54 68M63 68 Q65 64 67 68" stroke="#66BB6A" fill="none" stroke-width="1.5"/>
+      <circle cx="40" cy="65" r="6" fill="white" stroke="#ddd" stroke-width="1"/>
+      <path d="M40 32 C40 32 30 25 30 19 C30 15 34 12 37 14 C38.5 15 40 17 40 17 C40 17 41.5 15 43 14 C46 12 50 15 50 19 C50 25 40 32 40 32Z" fill="#2C5F8A"/>
+    </svg>
+    <div class="auth-title">오!오키은 GOLF</div>
+    <div class="auth-sub">⛳ 시즌 리더보드</div>
+
+    <div id="loginForm">
+      <div class="form-row">
+        <label>이메일</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')document.getElementById('loginPassword').focus()">
+      </div>
+      <div class="form-row">
+        <label>비밀번호</label>
+        <input type="password" id="loginPassword" placeholder="비밀번호" onkeydown="if(event.key==='Enter')handleLogin()">
+      </div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="handleLogin()">로그인</button>
+      <div class="auth-switch">계정이 없으신가요? <a onclick="showSignup()">회원가입</a></div>
+      <p style="font-size:0.72rem;color:#B0BEC5;margin-top:14px;line-height:1.5">
+        비밀번호를 잊으셨나요? 회원가입에서 동일한 이메일로 재가입하시면 비밀번호를 재설정할 수 있습니다.
+      </p>
+    </div>
+
+    <div id="signupForm" style="display:none">
+      <div class="form-row">
+        <label>이름</label>
+        <input type="text" id="signupName" placeholder="이름을 입력하세요">
+      </div>
+      <div class="form-row">
+        <label>이메일</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-row">
+        <label>비밀번호 (6자리 이상)</label>
+        <input type="password" id="signupPassword" placeholder="비밀번호">
+      </div>
+      <div class="form-row">
+        <label>비밀번호 확인</label>
+        <input type="password" id="signupPasswordConfirm" placeholder="비밀번호 확인" onkeydown="if(event.key==='Enter')handleSignup()">
+      </div>
+      <div class="auth-error" id="signupError"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="handleSignup()">회원가입</button>
+      <div class="auth-switch">이미 계정이 있으신가요? <a onclick="showLogin()">로그인</a></div>
+    </div>
+
+    <div id="resetForm" style="display:none">
+      <div class="form-row">
+        <label>이름 (기존 등록 이름과 일치해야 합니다)</label>
+        <input type="text" id="resetName" placeholder="이름을 입력하세요">
+      </div>
+      <div class="form-row">
+        <label>새 비밀번호 (6자리 이상)</label>
+        <input type="password" id="resetPassword" placeholder="새 비밀번호">
+      </div>
+      <div class="form-row">
+        <label>새 비밀번호 확인</label>
+        <input type="password" id="resetPasswordConfirm" placeholder="새 비밀번호 확인" onkeydown="if(event.key==='Enter')handlePasswordReset()">
+      </div>
+      <div class="auth-error" id="resetError"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="handlePasswordReset()">비밀번호 재설정</button>
+      <div class="auth-switch">취소하고 <a onclick="showLogin()">로그인</a>으로 돌아가기</div>
+    </div>
+  </div>
+</div>
+
+<div id="appContainer" style="display:none">
+<div class="sim-bar" id="simBar" style="display:none">
+  <span>🧪 시뮬레이션 중 · 입력한 점수는 저장되지 않습니다</span>
+  <button onclick="openSimModal()">점수 다시 입력</button>
+  <button onclick="resetSimulation()">초기화</button>
+  <button onclick="endSimulation()">시뮬레이션 종료</button>
+</div>
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <!-- SVG 로고 -->
+      <svg width="56" height="56" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <rect x="4" y="68" width="72" height="8" rx="4" fill="#4CAF50"/>
+        <path d="M10 68 Q12 63 14 68M20 68 Q22 62 24 68M35 68 Q37 61 39 68M50 68 Q52 63 54 68M63 68 Q65 64 67 68" stroke="#66BB6A" fill="none" stroke-width="1.5"/>
+        <circle cx="40" cy="65" r="6" fill="white" stroke="#ddd" stroke-width="1"/>
+        <path d="M40 32 C40 32 30 25 30 19 C30 15 34 12 37 14 C38.5 15 40 17 40 17 C40 17 41.5 15 43 14 C46 12 50 15 50 19 C50 25 40 32 40 32Z" fill="rgba(255,255,255,0.9)"/>
+        <circle cx="29" cy="18" r="6" fill="#FFCC80"/>
+        <path d="M23 16 Q26 10 29 12 Q32 10 35 16" fill="#795548"/>
+        <circle cx="27" cy="17" r="1" fill="#795548"/><circle cx="31" cy="17" r="1" fill="#795548"/>
+        <path d="M27 20 Q29 22 31 20" stroke="#E91E63" fill="none" stroke-width="1.2"/>
+        <path d="M24 24 L29 22 L34 24 L36 38 L29 40 L22 38Z" fill="rgba(255,255,255,0.85)"/>
+        <path d="M22 33 L18 48 L29 46 L40 48 L36 33Z" fill="rgba(255,255,255,0.7)"/>
+        <path d="M34 27 Q37 28 40 30" stroke="#FFCC80" fill="none" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="51" cy="18" r="6" fill="#FFCC80"/>
+        <path d="M45 15 Q51 10 57 15" fill="#4E342E"/>
+        <circle cx="49" cy="17" r="1" fill="#4E342E"/><circle cx="53" cy="17" r="1" fill="#4E342E"/>
+        <path d="M49 20 Q51 22 53 20" stroke="#E91E63" fill="none" stroke-width="1.2"/>
+        <path d="M46 24 L51 22 L56 24 L57 40 L51 42 L45 40Z" fill="rgba(255,255,255,0.85)"/>
+        <path d="M50 24 L51 22 L52 24 L51 36Z" fill="rgba(255,255,255,0.5)"/>
+        <path d="M46 27 Q43 28 40 30" stroke="#FFCC80" fill="none" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <div class="title-main">오!오키은 GOLF</div>
+          <div class="title-slogan">健康！幸福！</div>
+        </div>
+        <div class="title-sub">⛳ 시즌 리더보드 · 행복한 골프 가족</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-motto">
+        成功，成功，大成功
+        <!-- 두 손 펼침 SVG (10손가락) -->
+        <svg width="52" height="32" viewBox="0 0 52 32" xmlns="http://www.w3.org/2000/svg">
+          <!-- 왼손 (손바닥 앞) -->
+          <g fill="#FFDBA4">
+            <!-- 손바닥 -->
+            <rect x="2" y="18" width="17" height="11" rx="3"/>
+            <!-- 새끼손가락 -->
+            <rect x="2.5" y="11" width="3.5" height="9" rx="1.8"/>
+            <!-- 약지 -->
+            <rect x="7" y="7" width="3.5" height="13" rx="1.8"/>
+            <!-- 중지 -->
+            <rect x="11.5" y="5" width="3.5" height="15" rx="1.8"/>
+            <!-- 검지 -->
+            <rect x="16" y="7" width="3.5" height="13" rx="1.8"/>
+            <!-- 엄지 (비스듬) -->
+            <rect x="18.5" y="17" width="3" height="8" rx="1.5" transform="rotate(25,20,21)"/>
+          </g>
+          <!-- 손가락 구분선 흰색 -->
+          <line x1="7" y1="8" x2="7" y2="18" stroke="white" stroke-width="0.7" opacity="0.55"/>
+          <line x1="11.5" y1="6" x2="11.5" y2="18" stroke="white" stroke-width="0.7" opacity="0.55"/>
+          <line x1="16" y1="8" x2="16" y2="18" stroke="white" stroke-width="0.7" opacity="0.55"/>
+
+          <!-- 오른손 (손바닥 앞, 좌우 대칭) -->
+          <g fill="#FFDBA4">
+            <!-- 손바닥 -->
+            <rect x="33" y="18" width="17" height="11" rx="3"/>
+            <!-- 새끼손가락 -->
+            <rect x="46" y="11" width="3.5" height="9" rx="1.8"/>
+            <!-- 약지 -->
+            <rect x="41.5" y="7" width="3.5" height="13" rx="1.8"/>
+            <!-- 중지 -->
+            <rect x="37" y="5" width="3.5" height="15" rx="1.8"/>
+            <!-- 검지 -->
+            <rect x="32.5" y="7" width="3.5" height="13" rx="1.8"/>
+            <!-- 엄지 (비스듬) -->
+            <rect x="29.5" y="17" width="3" height="8" rx="1.5" transform="rotate(-25,31,21)"/>
+          </g>
+          <!-- 오른손 손가락 구분선 -->
+          <line x1="45" y1="8" x2="45" y2="18" stroke="white" stroke-width="0.7" opacity="0.55"/>
+          <line x1="40.5" y1="6" x2="40.5" y2="18" stroke="white" stroke-width="0.7" opacity="0.55"/>
+          <line x1="36" y1="8" x2="36" y2="18" stroke="white" stroke-width="0.7" opacity="0.55"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="header-actions-inner">
+      <button class="header-btn header-btn-info" id="myInfoBtn" onclick="openMyInfoModal()">🔑 내 정보</button>
+      <button class="header-btn header-btn-settings" id="settingsBtn" onclick="openSettingsModal()">⚙️ 설정</button>
+      <button class="header-btn header-btn-history" id="historyBtn" onclick="openHistoryModal()">📋 수정이력</button>
+      <button class="header-btn header-btn-logout" onclick="handleLogout()">🚪 로그아웃</button>
+    </div>
+  </div>
+</header>
+
+<div class="year-tabs">
+  <div class="year-tabs-left" id="yearTabs"></div>
+  <div class="year-tabs-right">
+    <button class="btn-sim" id="simBtn" style="display:none" onclick="openSimModal()">🧪 시뮬레이션</button>
+    <button class="btn-board" onclick="openBoardModal()">📋 게시판</button>
+  </div>
+</div>
+
+<main>
+  <div id="teamsContainer"></div>
+  <div class="leader-section">
+    <div class="leader-title">🏆 <span id="leaderYearLabel">2026</span> <span id="leaderTitleSuffix">시즌 현재 리더</span></div>
+    <div class="leader-sub">※ 공식 경기 기준 (2배 경기 적용)</div>
+    <div class="leader-grid">
+      <div class="leader-card gold-card">
+        <div class="leader-medal">🥇</div>
+        <div class="leader-rank" id="leader1-rank">시즌 1위</div>
+        <div class="leader-name" id="leader1-name">-</div>
+        <div class="leader-stat" id="leader1-stat"></div>
+        <div class="leader-team" id="leader1-team"></div>
+      </div>
+      <div class="leader-card silver-card">
+        <div class="leader-medal">🥈</div>
+        <div class="leader-rank" id="leader2-rank">시즌 2위</div>
+        <div class="leader-name" id="leader2-name">-</div>
+        <div class="leader-stat" id="leader2-stat"></div>
+        <div class="leader-team" id="leader2-team"></div>
+      </div>
+    </div>
+    <div class="leader-comment" id="leaderComment"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-brand">
+    <svg width="20" height="20" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="68" width="72" height="8" rx="4" fill="#4CAF50"/>
+      <circle cx="40" cy="65" r="6" fill="white"/>
+      <path d="M40 32 C40 32 30 25 30 19 C30 15 34 12 37 14 C38.5 15 40 17 40 17 C40 17 41.5 15 43 14 C46 12 50 15 50 19 C50 25 40 32 40 32Z" fill="#fff"/>
+    </svg>
+    오!오키은 골프 모임
+  </div>
+  <div class="footer-copy">© 2026 오!오키은 Golf Club. All rights reserved.</div>
+  <div class="footer-powered">Powered by Supabase &amp; GitHub Pages</div>
+</footer>
+</div>
+
+<div id="toast"></div>
+
+<!-- 라운드 추가 모달 -->
+<div class="modal-overlay" id="roundModal">
+  <div class="modal">
+    <h2>⛳ 라운드 추가</h2>
+    <input type="hidden" id="roundTeamId">
+    <div class="form-row">
+      <label>팀</label>
+      <input type="text" id="roundTeamName" readonly style="background:#EEF2F6;color:#8A9BA8">
+    </div>
+    <div class="form-row">
+      <label>공식 여부</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="isOfficial" value="true" checked> 공식 경기</label>
+        <label class="radio-label"><input type="radio" name="isOfficial" value="false"> 비공식</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>배수</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="roundMultiplier" value="1" checked> 1배 경기</label>
+        <label class="radio-label"><input type="radio" name="roundMultiplier" value="2"> 2배 경기 (우승·준우승 2회로 집계)</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>월</label>
+      <select id="roundMonth" onchange="onRoundMonthChange()">
+        <option value="">월 선택</option>
+        <option value="4">4월</option><option value="5">5월</option>
+        <option value="6">6월</option><option value="7">7월</option>
+        <option value="8">8월</option><option value="9">9월</option>
+        <option value="10">10월</option><option value="11">11월</option>
+        <option value="12">12월</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>날짜 (선택)</label>
+      <input type="date" id="roundDate">
+    </div>
+    <div class="form-row">
+      <label>코스명</label>
+      <input type="text" id="roundCourse" placeholder="예: 블루원 리조트">
+    </div>
+    <div class="form-row">
+      <label>비고</label>
+      <input type="text" id="roundNote" placeholder="예: 만원골프 대체">
+    </div>
+    <hr class="divider">
+    <div class="form-row">
+      <label>멤버별 타수</label>
+      <div class="score-inputs" id="scoreInputs"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('roundModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveRound()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 시뮬레이션 입력 모달 (메모리 전용, DB 저장 없음) -->
+<div class="modal-overlay" id="simModal">
+  <div class="modal">
+    <h2>🧪 시뮬레이션</h2>
+    <p style="font-size:0.8rem;color:#7B61C9;margin-bottom:12px">입력한 점수는 화면에서만 반영되며 저장되지 않습니다.</p>
+    <div class="form-row">
+      <label>팀</label>
+      <input type="text" id="simTeamName" readonly style="background:#EEF2F6;color:#8A9BA8">
+    </div>
+    <div class="form-row">
+      <label>월</label>
+      <select id="simMonth" onchange="onSimMonthChange()">
+        <option value="4">4월</option><option value="5">5월</option>
+        <option value="6">6월</option><option value="7">7월</option>
+        <option value="8">8월</option><option value="9">9월</option>
+        <option value="10">10월</option><option value="11">11월</option>
+        <option value="12">12월</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>공식 여부</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="simOfficial" value="true" checked> 공식 경기</label>
+        <label class="radio-label"><input type="radio" name="simOfficial" value="false"> 비공식</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>배수</label>
+      <div class="radio-group">
+        <label class="radio-label"><input type="radio" name="simMultiplier" value="1"> 1배 경기</label>
+        <label class="radio-label"><input type="radio" name="simMultiplier" value="2" checked> 2배 경기 (우승·준우승 2회로 집계)</label>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="form-row">
+      <label>멤버별 타수</label>
+      <div class="score-inputs" id="simScoreInputs"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('simModal')">취소</button>
+      <button class="btn btn-primary" onclick="applySimulation()">🧪 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 내 정보 모달 -->
+<div class="modal-overlay" id="myInfoModal">
+  <div class="modal">
+    <h2>🔑 내 정보</h2>
+    <div class="form-row">
+      <label>이메일</label>
+      <input type="text" id="myInfoEmail" readonly style="background:#EEF2F6;color:#8A9BA8">
+    </div>
+    <div class="form-row">
+      <label>이름</label>
+      <input type="text" id="myInfoName" placeholder="이름을 입력하세요">
+    </div>
+    <hr class="divider">
+    <div class="form-row">
+      <label>현재 비밀번호</label>
+      <input type="password" id="myInfoCurrentPw" placeholder="현재 비밀번호">
+    </div>
+    <div class="form-row">
+      <label>새 비밀번호 (변경 시에만 입력, 6자리 이상)</label>
+      <input type="password" id="myInfoNewPw" placeholder="새 비밀번호">
+    </div>
+    <div class="form-row">
+      <label>새 비밀번호 확인</label>
+      <input type="password" id="myInfoNewPwConfirm" placeholder="새 비밀번호 확인">
+    </div>
+    <div class="auth-error" id="myInfoError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('myInfoModal')">닫기</button>
+      <button class="btn btn-primary" onclick="saveMyInfo()">변경하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 모달 -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal" style="max-width:620px">
+    <h2>⚙️ 설정</h2>
+    <div class="settings-tabs">
+      <button class="settings-tab active" id="tabUsersBtn" onclick="switchSettingsTab('users')">👥 회원 관리</button>
+      <button class="settings-tab" id="tabMembersBtn" onclick="switchSettingsTab('members')">⚙️ 멤버 설정</button>
+    </div>
+    <div id="usersTabContent"></div>
+    <div id="membersTabContent" style="display:none">
+      <div id="settingsContent"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('settingsModal')">닫기</button>
+      <button class="btn btn-primary" id="settingsSaveBtn" onclick="saveSettings()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 점수 수정 사유 모달 -->
+<div class="modal-overlay" id="reasonModal">
+  <div class="modal">
+    <h2>✏️ 수정 사유를 입력해주세요</h2>
+    <div class="form-row">
+      <label>변경 내용</label>
+      <div id="reasonChangeInfo" style="font-size:0.95rem;font-weight:700;color:var(--primary);padding:10px 12px;background:#F0F6FC;border-radius:10px;"></div>
+    </div>
+    <div class="form-row">
+      <label>사유</label>
+      <textarea id="reasonInput" rows="3" placeholder="예: 스코어카드 오기재 정정"></textarea>
+    </div>
+    <div class="auth-error" id="reasonError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cancelReasonModal()">취소</button>
+      <button class="btn btn-primary" onclick="confirmReasonModal()">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 새 시즌 추가 모달 -->
+<div class="modal-overlay" id="newSeasonModal">
+  <div class="modal">
+    <h2>🆕 새 시즌 추가</h2>
+    <div class="form-row">
+      <label>연도</label>
+      <input type="number" id="newSeasonYear" placeholder="예: 2027">
+    </div>
+    <div class="auth-error" id="newSeasonError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('newSeasonModal')">취소</button>
+      <button class="btn btn-primary" onclick="confirmNewSeason()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 게시판 모달 -->
+<div class="modal-overlay" id="boardModal">
+  <div class="modal board-modal">
+    <div class="board-header">
+      <h2>📋 게시판</h2>
+      <button class="btn-close-board" onclick="closeModal('boardModal')" title="닫기">✕</button>
+    </div>
+    <div class="board-body" id="boardContent"></div>
+  </div>
+</div>
+
+<!-- 수정 이력 모달 -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal" style="max-width:640px">
+    <h2>📋 점수 수정 이력</h2>
+    <div id="historyContent" class="table-wrap" style="max-height:60vh;overflow-y:auto"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('historyModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// SUPABASE
+// ═══════════════════════════════════════════
+const SUPABASE_URL = '__SUPABASE_URL__';
+const SUPABASE_KEY = '__SUPABASE_KEY__';
+const sb = (window.supabase && !SUPABASE_URL.includes('__'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+// ── 변환 어댑터 ────────────────────────────
+const fromDB = {
+  team:   r => ({ id: r.id, name: r.team_name, order: r.display_order }),
+  member: r => ({ id: r.id, team_id: r.team_id, name: r.name, order: r.display_order }),
+  round:  r => ({
+    id: r.id, team_id: r.team_id,
+    month: r.month + '월', date: r.round_date,
+    note: r.note || '',
+    is_official: r.is_official !== false,
+    is_double: r.is_double === true,
+    year: r.year
+  }),
+  score: r => ({ id: r.id, round_id: r.round_id, member_id: r.member_id, score: r.strokes, absent: r.strokes === null })
+};
+
+// ── 상태 ─────────────────────────────────
+let state = { teams: [], members: [], rounds: [], scores: [], seasons: [] };
+let useLocal = false;
+let _id = 200;
+const nid = () => _id++;
+let selectedYear = null;
+let boardPosts = [];
+let boardComments = [];
+let currentPostId = null;
+let allUsers = [];
+let userDisplayNames = {};
+
+const DEFAULTS = {
+  teams:   [{ id:1,name:'1조',order:1 },{ id:2,name:'2조',order:2 }],
+  members: [
+    { id:1,team_id:1,name:'CH Chang',order:1 },{ id:2,team_id:1,name:'Tessie Nam',order:2 },
+    { id:3,team_id:1,name:'Christina Kim',order:3 },{ id:4,team_id:1,name:'OO2',order:4 },
+    { id:5,team_id:2,name:'梁将锡',order:1 },{ id:6,team_id:2,name:'金京喆',order:2 },
+    { id:7,team_id:2,name:'赵相元',order:3 },{ id:8,team_id:2,name:'朴钟弼',order:4 }
+  ],
+  rounds: [], scores: [],
+  seasons: [{ id: 1, year: 2026 }]
+};
+
+// ═══════════════════════════════════════════
+// 인증 (golf_users 테이블 직접 구현)
+// ═══════════════════════════════════════════
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function showLogin() {
+  document.getElementById('loginForm').style.display = '';
+  document.getElementById('signupForm').style.display = 'none';
+  document.getElementById('resetForm').style.display = 'none';
+  document.getElementById('loginError').textContent = '';
+}
+function showSignup() {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('signupForm').style.display = '';
+  document.getElementById('resetForm').style.display = 'none';
+  document.getElementById('signupError').textContent = '';
+}
+
+let resetTargetEmail = null;
+function showReset(email) {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('signupForm').style.display = 'none';
+  document.getElementById('resetForm').style.display = '';
+  document.getElementById('resetName').value = '';
+  document.getElementById('resetPassword').value = '';
+  document.getElementById('resetPasswordConfirm').value = '';
+  document.getElementById('resetError').textContent = '';
+  resetTargetEmail = email;
+}
+
+async function handleLogin() {
+  const email    = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  const errEl    = document.getElementById('loginError');
+  errEl.textContent = '';
+  if (!email || !password) { errEl.textContent = '이메일과 비밀번호를 입력해주세요'; return; }
+  if (!sb) { errEl.textContent = 'DB 연결 오류입니다'; return; }
+
+  const hash = await sha256(password);
+  const { data, error } = await sb.from('golf_users').select('id,email,password_hash,is_admin').eq('email', email).maybeSingle();
+  if (error) { errEl.textContent = 'DB 오류입니다: ' + error.message; return; }
+  if (!data) { errEl.textContent = '등록되지 않은 계정입니다'; return; }
+  if (data.password_hash !== hash) { errEl.textContent = '이메일 또는 비밀번호가 올바르지 않습니다'; return; }
+
+  localStorage.setItem('golf_email', email);
+  localStorage.setItem('golf_session', email);
+  localStorage.setItem('golf_is_admin', data.is_admin ? '1' : '0');
+  enterApp();
+}
+
+async function handleSignup() {
+  const name      = document.getElementById('signupName').value.trim();
+  const email     = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const password  = document.getElementById('signupPassword').value;
+  const confirmPw = document.getElementById('signupPasswordConfirm').value;
+  const errEl     = document.getElementById('signupError');
+  errEl.textContent = '';
+  if (!name) { errEl.textContent = '이름을 입력해주세요'; return; }
+  if (!email || !password || !confirmPw) { errEl.textContent = '모든 항목을 입력해주세요'; return; }
+  if (password.length < 6) { errEl.textContent = '비밀번호는 6자리 이상이어야 합니다'; return; }
+  if (password !== confirmPw) { errEl.textContent = '비밀번호가 일치하지 않습니다'; return; }
+  if (!sb) { errEl.textContent = 'DB 연결 오류입니다'; return; }
+
+  const { data: existing } = await sb.from('golf_users').select('id').eq('email', email).maybeSingle();
+  if (existing) {
+    if (confirm('이미 가입된 이메일입니다.\n비밀번호를 재설정하시겠습니까?')) {
+      showReset(email);
+    } else {
+      errEl.textContent = '이미 가입된 이메일입니다';
+    }
+    return;
+  }
+
+  const hash = await sha256(password);
+  const { error } = await sb.from('golf_users').insert([{ email, password_hash: hash, display_name: name }]);
+  if (error) { errEl.textContent = '가입 실패: ' + error.message; return; }
+
+  localStorage.setItem('golf_email', email);
+  localStorage.setItem('golf_session', email);
+  localStorage.setItem('golf_is_admin', '0');
+  enterApp();
+}
+
+async function handlePasswordReset() {
+  const name      = document.getElementById('resetName').value.trim();
+  const password  = document.getElementById('resetPassword').value;
+  const confirmPw = document.getElementById('resetPasswordConfirm').value;
+  const errEl     = document.getElementById('resetError');
+  errEl.textContent = '';
+  if (!name || !password || !confirmPw) { errEl.textContent = '모든 항목을 입력해주세요'; return; }
+  if (password.length < 6) { errEl.textContent = '비밀번호는 6자리 이상이어야 합니다'; return; }
+  if (password !== confirmPw) { errEl.textContent = '비밀번호가 일치하지 않습니다'; return; }
+  if (!sb || !resetTargetEmail) { errEl.textContent = 'DB 연결 오류입니다'; return; }
+
+  const { data, error } = await sb.from('golf_users').select('id,display_name,is_admin').eq('email', resetTargetEmail).maybeSingle();
+  if (error || !data) { errEl.textContent = '계정을 찾을 수 없습니다'; return; }
+  if ((data.display_name || '').trim() !== name) { errEl.textContent = '이름이 올바르지 않습니다'; return; }
+
+  const hash = await sha256(password);
+  const { error: updErr } = await sb.from('golf_users').update({ password_hash: hash }).eq('id', data.id);
+  if (updErr) { errEl.textContent = '재설정 실패: ' + updErr.message; return; }
+
+  const email = resetTargetEmail;
+  localStorage.setItem('golf_email', email);
+  localStorage.setItem('golf_session', email);
+  localStorage.setItem('golf_is_admin', data.is_admin ? '1' : '0');
+  resetTargetEmail = null;
+  enterApp();
+}
+
+function handleLogout() {
+  endSimulation(true);
+  localStorage.removeItem('golf_session');
+  localStorage.removeItem('golf_is_admin');
+  document.getElementById('appContainer').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+  showLogin();
+  document.getElementById('loginEmail').value = localStorage.getItem('golf_email') || '';
+  document.getElementById('loginPassword').value = '';
+}
+
+function isAdmin() { return localStorage.getItem('golf_is_admin') === '1'; }
+
+function enterApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appContainer').style.display = '';
+  document.getElementById('settingsBtn').style.display = isAdmin() ? '' : 'none';
+  document.getElementById('historyBtn').style.display = isAdmin() ? '' : 'none';
+  init();
+}
+
+let myInfoUserId = null;
+let myInfoPasswordHash = null;
+
+async function openMyInfoModal() {
+  const email = localStorage.getItem('golf_session');
+  document.getElementById('myInfoEmail').value = email || '';
+  document.getElementById('myInfoName').value = '';
+  document.getElementById('myInfoCurrentPw').value = '';
+  document.getElementById('myInfoNewPw').value = '';
+  document.getElementById('myInfoNewPwConfirm').value = '';
+  document.getElementById('myInfoError').textContent = '';
+  openModal('myInfoModal');
+  if (!sb || !email) return;
+  const { data } = await sb.from('golf_users').select('id,display_name,password_hash').eq('email', email).maybeSingle();
+  if (data) {
+    myInfoUserId = data.id;
+    myInfoPasswordHash = data.password_hash;
+    document.getElementById('myInfoName').value = data.display_name || '';
+  }
+}
+
+async function saveMyInfo() {
+  const errEl = document.getElementById('myInfoError');
+  errEl.textContent = '';
+  if (!myInfoUserId) { errEl.textContent = '정보를 불러오지 못했습니다'; return; }
+
+  const name = document.getElementById('myInfoName').value.trim();
+  if (!name) { errEl.textContent = '이름을 입력해주세요'; return; }
+
+  const currentPw    = document.getElementById('myInfoCurrentPw').value;
+  const newPw        = document.getElementById('myInfoNewPw').value;
+  const newPwConfirm = document.getElementById('myInfoNewPwConfirm').value;
+
+  const updates = { display_name: name };
+
+  if (newPw || newPwConfirm) {
+    if (!currentPw) { errEl.textContent = '현재 비밀번호를 입력해주세요'; return; }
+    const currentHash = await sha256(currentPw);
+    if (currentHash !== myInfoPasswordHash) { errEl.textContent = '현재 비밀번호가 올바르지 않습니다'; return; }
+    if (newPw.length < 6) { errEl.textContent = '새 비밀번호는 6자리 이상이어야 합니다'; return; }
+    if (newPw !== newPwConfirm) { errEl.textContent = '새 비밀번호가 일치하지 않습니다'; return; }
+    updates.password_hash = await sha256(newPw);
+  }
+
+  const { error } = await sb.from('golf_users').update(updates).eq('id', myInfoUserId);
+  if (error) { errEl.textContent = '저장 실패: ' + error.message; return; }
+
+  closeModal('myInfoModal');
+  showToast('정보가 저장되었습니다 ✅', 'success');
+}
+
+async function checkSession() {
+  const savedEmail = localStorage.getItem('golf_email');
+  if (savedEmail) document.getElementById('loginEmail').value = savedEmail;
+  const session = localStorage.getItem('golf_session');
+  if (session) {
+    if (localStorage.getItem('golf_is_admin') === null && sb) {
+      const { data } = await sb.from('golf_users').select('is_admin').eq('email', session).maybeSingle();
+      localStorage.setItem('golf_is_admin', data?.is_admin ? '1' : '0');
+    }
+    enterApp();
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('appContainer').style.display = 'none';
+    hideLoading();
+  }
+}
+
+// ═══════════════════════════════════════════
+// 게시판
+// ═══════════════════════════════════════════
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
+function authorLabel(email) {
+  if (!email) return '익명';
+  const name = (userDisplayNames[email] || '').trim();
+  return name || email.split('@')[0];
+}
+
+function postPreview(content) {
+  const text = (content || '').trim();
+  return text.length > 50 ? text.slice(0, 50) + '...' : text;
+}
+
+async function loadBoardData() {
+  if (!sb) { boardPosts = []; boardComments = []; return; }
+  const [p, c, u] = await Promise.all([
+    sb.from('posts').select('*').order('created_at', { ascending: false }),
+    sb.from('comments').select('*').order('created_at', { ascending: true }),
+    sb.from('golf_users').select('email,display_name')
+  ]);
+  boardPosts = p.data || [];
+  boardComments = c.data || [];
+  userDisplayNames = {};
+  (u.data || []).forEach(row => { userDisplayNames[row.email] = row.display_name; });
+}
+
+async function openBoardModal() {
+  openModal('boardModal');
+  document.getElementById('boardContent').innerHTML = '<p style="padding:16px;color:#8A9BA8">불러오는 중...</p>';
+  if (!sb) { document.getElementById('boardContent').innerHTML = '<p style="padding:16px;color:#8A9BA8">DB 연결 오류입니다</p>'; return; }
+  await loadBoardData();
+  currentPostId = null;
+  renderBoardList();
+}
+
+function backToList() { currentPostId = null; renderBoardList(); }
+
+function renderBoardList() {
+  const email = localStorage.getItem('golf_session');
+  const writeBtn = email ? `<button class="btn btn-accent btn-sm" onclick="openPostForm()">✏️ 글쓰기</button>` : '';
+  let rows;
+  if (!boardPosts.length) {
+    rows = `<div class="board-empty">아직 게시글이 없습니다 ✨</div>`;
+  } else {
+    rows = boardPosts.map(p => {
+      const cnt = boardComments.filter(c => c.post_id === p.id).length;
+      const dt = new Date(p.created_at).toLocaleDateString('ko-KR');
+      const preview = postPreview(p.content);
+      return `<div class="post-list-item" onclick="openPostDetail(${p.id})">
+        <div>
+          <div class="post-list-title">${escapeHtml(p.title)}</div>
+          <div class="post-list-meta">${authorLabel(p.author_email)} · ${dt}</div>
+          <div class="post-list-preview">${escapeHtml(preview)}</div>
+        </div>
+        <div class="post-list-comment-count">💬 ${cnt}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('boardContent').innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">${writeBtn}</div>
+    ${rows}
+  `;
+}
+
+function openPostDetail(postId) {
+  currentPostId = postId;
+  renderPostDetail();
+}
+
+function renderPostDetail() {
+  const post = boardPosts.find(p => p.id === currentPostId);
+  if (!post) { renderBoardList(); return; }
+  const email = localStorage.getItem('golf_session');
+  const isOwner = !!email && post.author_email === email;
+  const canDelete = isOwner || isAdmin();
+  const dt = new Date(post.created_at).toLocaleString('ko-KR');
+  const comments = boardComments.filter(c => c.post_id === post.id);
+
+  const commentRows = comments.map(c => {
+    const cOwner = !!email && c.author_email === email;
+    const cDelete = cOwner || isAdmin();
+    return `<div class="comment-item">
+      <div class="comment-meta">
+        <span>${authorLabel(c.author_email)} · ${new Date(c.created_at).toLocaleString('ko-KR')}</span>
+        ${cDelete ? `<button class="del-btn" onclick="deleteComment(${c.id})" title="삭제">✕</button>` : ''}
+      </div>
+      <div class="comment-content">${escapeHtml(c.content)}</div>
+    </div>`;
+  }).join('') || '<p style="color:#B0BEC5;font-size:0.82rem;padding:10px 0">아직 댓글이 없습니다</p>';
+
+  const commentForm = email ? `
+    <div class="form-row" style="margin-top:14px">
+      <textarea id="newCommentInput" rows="2" placeholder="댓글을 입력하세요"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn btn-primary btn-sm" onclick="addComment(${post.id})">댓글 등록</button>
+    </div>` : '<p style="color:#B0BEC5;font-size:0.8rem;margin-top:14px">댓글을 작성하려면 로그인해주세요</p>';
+
+  document.getElementById('boardContent').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="backToList()">← 목록으로</button>
+    <div class="post-detail-title" style="margin-top:14px">${escapeHtml(post.title)}</div>
+    <div class="post-detail-meta">${authorLabel(post.author_email)} · ${dt}</div>
+    <div class="post-detail-content">${escapeHtml(post.content)}</div>
+    <div class="post-actions">
+      ${isOwner ? `<button class="btn btn-outline btn-sm" onclick="openPostForm(${post.id})">✏️ 수정</button>` : ''}
+      ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deletePost(${post.id})">🗑 삭제</button>` : ''}
+    </div>
+    <hr class="divider">
+    <div style="font-weight:700;color:var(--primary);font-size:0.86rem;margin-bottom:8px">💬 댓글 ${comments.length}</div>
+    ${commentRows}
+    ${commentForm}
+  `;
+}
+
+function openPostForm(editId) {
+  const editing = editId != null;
+  const post = editing ? boardPosts.find(p => p.id === editId) : null;
+  const cancelAction = editing ? `openPostDetail(${editId})` : 'backToList()';
+  document.getElementById('boardContent').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="${cancelAction}">← 취소</button>
+    <div class="form-row" style="margin-top:14px">
+      <label>제목</label>
+      <input type="text" id="postTitleInput" value="${post ? escapeHtml(post.title) : ''}" placeholder="제목을 입력하세요">
+    </div>
+    <div class="form-row">
+      <label>내용</label>
+      <textarea id="postContentInput" rows="10" placeholder="내용을 입력하세요">${post ? escapeHtml(post.content) : ''}</textarea>
+    </div>
+    <div class="auth-error" id="postFormError"></div>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button class="btn btn-primary" onclick="savePost(${editing ? editId : 'null'})">💾 저장</button>
+    </div>
+  `;
+}
+
+async function savePost(editId) {
+  const email = localStorage.getItem('golf_session');
+  if (!email) { showToast('로그인이 필요합니다', 'error'); return; }
+  const title   = document.getElementById('postTitleInput').value.trim();
+  const content = document.getElementById('postContentInput').value.trim();
+  const errEl   = document.getElementById('postFormError');
+  if (!title || !content) { errEl.textContent = '제목과 내용을 입력해주세요'; return; }
+
+  if (editId != null) {
+    const post = boardPosts.find(p => p.id === editId);
+    if (!post || post.author_email !== email) { showToast('수정 권한이 없습니다', 'error'); return; }
+    const { error } = await sb.from('posts').update({ title, content, updated_at: new Date().toISOString() }).eq('id', editId);
+    if (error) { errEl.textContent = '저장 실패: ' + error.message; return; }
+  } else {
+    const { error } = await sb.from('posts').insert([{ title, content, author_email: email, author_name: authorLabel(email) }]);
+    if (error) { errEl.textContent = '작성 실패: ' + error.message; return; }
+  }
+  await loadBoardData();
+  if (editId != null) { openPostDetail(editId); } else { backToList(); }
+  showToast(editId != null ? '수정 완료 ✅' : '게시글이 등록되었습니다 ✅', 'success');
+}
+
+async function deletePost(postId) {
+  const email = localStorage.getItem('golf_session');
+  const post = boardPosts.find(p => p.id === postId);
+  if (!post) return;
+  if (post.author_email !== email && !isAdmin()) { showToast('삭제 권한이 없습니다', 'error'); return; }
+  if (!confirm('이 게시글을 삭제할까요? (댓글도 함께 삭제됩니다)')) return;
+  await sb.from('comments').delete().eq('post_id', postId);
+  await sb.from('posts').delete().eq('id', postId);
+  await loadBoardData();
+  backToList();
+  showToast('삭제되었습니다', 'success');
+}
+
+async function addComment(postId) {
+  const email = localStorage.getItem('golf_session');
+  if (!email) { showToast('로그인이 필요합니다', 'error'); return; }
+  const input = document.getElementById('newCommentInput');
+  const content = input.value.trim();
+  if (!content) { showToast('댓글 내용을 입력해주세요', 'error'); return; }
+  const { error } = await sb.from('comments').insert([{ post_id: postId, content, author_email: email, author_name: authorLabel(email) }]);
+  if (error) { showToast('등록 실패: ' + error.message, 'error'); return; }
+  await loadBoardData();
+  openPostDetail(postId);
+  showToast('댓글이 등록되었습니다 ✅', 'success');
+}
+
+async function deleteComment(commentId) {
+  const email = localStorage.getItem('golf_session');
+  const c = boardComments.find(x => x.id === commentId);
+  if (!c) return;
+  if (c.author_email !== email && !isAdmin()) { showToast('삭제 권한이 없습니다', 'error'); return; }
+  if (!confirm('이 댓글을 삭제할까요?')) return;
+  await sb.from('comments').delete().eq('id', commentId);
+  await loadBoardData();
+  renderPostDetail();
+  showToast('댓글이 삭제되었습니다', 'success');
+}
+
+// ═══════════════════════════════════════════
+// 초기화
+// ═══════════════════════════════════════════
+async function init() {
+  if (!sb) {
+    useLocal = true;
+    state = JSON.parse(JSON.stringify(DEFAULTS));
+    hideLoading(); render();
+    showToast('로컬 모드 (DB 미연결)', 'error');
+    return;
+  }
+  try {
+    const [t, m, r, s] = await Promise.all([
+      sb.from('teams').select('*').order('display_order'),
+      sb.from('members').select('*').order('display_order'),
+      sb.from('rounds').select('*').order('round_date'),
+      sb.from('scores').select('*')
+    ]);
+    if (t.error) throw t.error;
+    state.teams   = (t.data || []).map(fromDB.team);
+    state.members = (m.data || []).map(fromDB.member);
+    state.rounds  = (r.data || []).map(fromDB.round);
+    state.scores  = (s.data || []).map(fromDB.score);
+
+    try {
+      const { data: seasonData, error: seasonErr } = await sb.from('seasons').select('*').order('year');
+      if (seasonErr) throw seasonErr;
+      state.seasons = (seasonData || []).map(x => ({ id: x.id, year: x.year }));
+    } catch (e) {
+      console.warn('seasons 테이블을 찾을 수 없어 rounds 기준으로 연도를 대체합니다:', e.message);
+      const years = Array.from(new Set(state.rounds.map(r => r.year).filter(y => y != null)));
+      state.seasons = years.map(y => ({ year: y }));
+    }
+
+    hideLoading(); render();
+  } catch(e) {
+    console.error(e);
+    useLocal = true;
+    state = JSON.parse(JSON.stringify(DEFAULTS));
+    hideLoading(); render();
+    showToast('DB 오류: ' + e.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════════
+// 연도 시즌 탭
+// ═══════════════════════════════════════════
+function getYears() {
+  return Array.from(new Set(state.seasons.map(s => s.year))).sort((a,b) => a - b);
+}
+
+function renderYearTabs() {
+  const years = getYears();
+  if (!selectedYear || !years.includes(selectedYear)) {
+    selectedYear = years.length ? years[years.length - 1] : new Date().getFullYear();
+  }
+  const c = document.getElementById('yearTabs');
+  let html = years.map(y => {
+    const isActive = y === selectedYear;
+    const delBtn = (isActive && isAdmin())
+      ? `<span class="year-tab-del" onclick="event.stopPropagation();deleteSeason(${y})" title="시즌 삭제">×</span>`
+      : '';
+    return `<div class="year-tab${isActive ? ' active' : ''}" onclick="selectYear(${y})">${y}${delBtn}</div>`;
+  }).join('');
+  if (isAdmin()) html += `<div class="year-tab-add" onclick="openNewSeasonModal()">+ 새 시즌</div>`;
+  c.innerHTML = html;
+  const simBtn = document.getElementById('simBtn');
+  if (simBtn) simBtn.style.display = isAdmin() ? '' : 'none';
+}
+
+function selectYear(y) {
+  if (simMode && y !== selectedYear) endSimulation(true);
+  selectedYear = y;
+  render();
+}
+
+function openNewSeasonModal() {
+  if (simBlocked()) return;
+  const years = getYears();
+  const next = years.length ? Math.max(...years) + 1 : new Date().getFullYear();
+  document.getElementById('newSeasonYear').value = next;
+  document.getElementById('newSeasonError').textContent = '';
+  openModal('newSeasonModal');
+}
+
+async function confirmNewSeason() {
+  if (simBlocked()) return;
+  const val = parseInt(document.getElementById('newSeasonYear').value);
+  const errEl = document.getElementById('newSeasonError');
+  if (!val || val < 2000 || val > 2100) { errEl.textContent = '올바른 연도를 입력해주세요'; return; }
+  if (getYears().includes(val)) { errEl.textContent = '이미 존재하는 시즌입니다'; return; }
+
+  if (sb) {
+    const { data, error } = await sb.from('seasons').insert([{ year: val }]).select();
+    if (error) { errEl.textContent = '추가 실패: ' + error.message; return; }
+    state.seasons.push({ id: data?.[0]?.id, year: val });
+  } else {
+    state.seasons.push({ year: val });
+  }
+  selectedYear = val;
+  closeModal('newSeasonModal');
+  render();
+  showToast(`${val} 시즌이 추가되었습니다`, 'success');
+}
+
+async function deleteSeason(year) {
+  if (simBlocked()) return;
+  const hasData = state.rounds.some(r => r.year === year);
+  if (hasData) {
+    showToast('해당 시즌에 라운드 데이터가 있어 삭제할 수 없습니다', 'error');
+    return;
+  }
+  if (!confirm(`${year} 시즌을 삭제하시겠습니까?`)) return;
+
+  if (sb) {
+    const { error } = await sb.from('seasons').delete().eq('year', year);
+    if (error) { showToast('삭제 실패: ' + error.message, 'error'); return; }
+  }
+  state.seasons = state.seasons.filter(s => s.year !== year);
+  const years = getYears();
+  selectedYear = years.length ? years[years.length - 1] : new Date().getFullYear();
+  render();
+  showToast('시즌이 삭제되었습니다', 'success');
+}
+
+// ═══════════════════════════════════════════
+// 렌더링
+// ═══════════════════════════════════════════
+function render() { renderYearTabs(); renderTeams(); renderLeader(); }
+
+// ═══════════════════════════════════════════
+// 시뮬레이션 (관리자 전용, 메모리 전용 — sb·localStorage 접근 없음)
+// ═══════════════════════════════════════════
+let simMode = false;
+
+// 표·집계·리더 계산에서만 실제 데이터와 가상 데이터를 합쳐서 사용
+function allRounds() { return state.simRounds?.length ? state.rounds.concat(state.simRounds) : state.rounds; }
+function allScores() { return state.simScores?.length ? state.scores.concat(state.simScores) : state.scores; }
+
+// DB를 바꾸는 동작 차단
+function simBlocked() {
+  if (!simMode) return false;
+  showToast('시뮬레이션 중에는 저장할 수 없습니다. 먼저 종료해주세요', 'error');
+  return true;
+}
+
+function simTeam() { return state.teams.find(t => t.order === 2); }
+
+function openSimModal() {
+  if (!isAdmin()) return;
+  const team = simTeam();
+  if (!team) { showToast('2조 정보를 찾을 수 없습니다', 'error'); return; }
+  const members = state.members.filter(m => m.team_id === team.id).sort((a,b) => a.order - b.order);
+  document.getElementById('simTeamName').value = team.name;
+  const si = document.getElementById('simScoreInputs');
+  si.innerHTML = '';
+  for (const m of members) {
+    si.innerHTML += `
+      <div class="score-input-item">
+        <label>${m.name}</label>
+        <input type="number" id="simsc_${m.id}" placeholder="타수" min="50" max="200">
+        <label class="absent-check">
+          <input type="checkbox" id="simab_${m.id}" onchange="toggleSimAbsent(${m.id})"> 비참석
+        </label>
+      </div>`;
+  }
+  // 기존 가상 라운드가 있으면 마지막 것을, 없으면 12월로 시작
+  const last = (state.simRounds || []).filter(r => r.year === selectedYear).slice(-1)[0];
+  document.getElementById('simMonth').value = last ? String(parseInt(last.month)) : '12';
+  fillSimInputs();
+  openModal('simModal');
+}
+
+// 선택 월의 가상 라운드 값을 채움 (없으면 기본값: 공식, 12월이면 2배)
+function fillSimInputs() {
+  const month = document.getElementById('simMonth').value;
+  const team = simTeam();
+  const ex = (state.simRounds || []).find(r => r.id === `sim_${selectedYear}_${month}`);
+  document.querySelector(`input[name=simOfficial][value="${ex ? ex.is_official : true}"]`).checked = true;
+  const mult = ex ? (ex.is_double ? '2' : '1') : (month === '12' ? '2' : '1');
+  document.querySelector(`input[name=simMultiplier][value="${mult}"]`).checked = true;
+  for (const m of state.members.filter(x => team && x.team_id === team.id)) {
+    const sc = ex && (state.simScores || []).find(s => s.round_id === ex.id && s.member_id === m.id);
+    const inp = document.getElementById(`simsc_${m.id}`), ab = document.getElementById(`simab_${m.id}`);
+    if (!inp || !ab) continue;
+    ab.checked = !!(sc && sc.absent);
+    inp.disabled = ab.checked;
+    inp.value = sc && !sc.absent && sc.score != null ? sc.score : '';
+  }
+}
+
+function onSimMonthChange() { fillSimInputs(); }
+
+function toggleSimAbsent(mid) {
+  const ab  = document.getElementById(`simab_${mid}`).checked;
+  const inp = document.getElementById(`simsc_${mid}`);
+  inp.disabled = ab;
+  if (ab) inp.value = '';
+}
+
+function applySimulation() {
+  if (!isAdmin()) return;
+  const team = simTeam();
+  if (!team) return;
+  const month = document.getElementById('simMonth').value;
+  const id = `sim_${selectedYear}_${month}`;
+  const isOfficial = document.querySelector('input[name=simOfficial]:checked').value === 'true';
+  const isDouble   = document.querySelector('input[name=simMultiplier]:checked').value === '2';
+
+  // 같은 월 가상 라운드는 덮어씀
+  const simRounds = (state.simRounds || []).filter(r => r.id !== id);
+  const simScores = (state.simScores || []).filter(s => s.round_id !== id);
+  simRounds.push({ id, team_id: team.id, month: month + '월', date: null, note: '시뮬레이션', is_official: isOfficial, is_double: isDouble, year: selectedYear, is_sim: true });
+  for (const m of state.members.filter(x => x.team_id === team.id)) {
+    const absent = document.getElementById(`simab_${m.id}`)?.checked || false;
+    const val    = document.getElementById(`simsc_${m.id}`)?.value;
+    const score  = absent ? null : (val ? parseInt(val) : null);
+    if (score !== null || absent) simScores.push({ id: `${id}_${m.id}`, round_id: id, member_id: m.id, score, absent });
+  }
+  state.simRounds = simRounds;
+  state.simScores = simScores;
+  simMode = true;
+  document.getElementById('simBar').style.display = '';
+  closeModal('simModal');
+  render();
+  showToast(`🧪 ${month}월 가상 라운드 적용 (저장되지 않음)`, 'success');
+}
+
+function resetSimulation() {
+  state.simRounds = [];
+  state.simScores = [];
+  render();
+  showToast('가상 라운드를 모두 지웠습니다', 'success');
+}
+
+function endSimulation(silent) {
+  const wasActive = simMode;
+  state.simRounds = [];
+  state.simScores = [];
+  simMode = false;
+  const bar = document.getElementById('simBar');
+  if (bar) bar.style.display = 'none';
+  if (!wasActive) return;
+  render();
+  if (!silent) showToast('시뮬레이션을 종료했습니다', 'success');
+}
+
+function renderTeams() {
+  const c = document.getElementById('teamsContainer');
+  c.innerHTML = '';
+  for (const team of state.teams) c.appendChild(buildTeamCard(team));
+}
+
+function buildTeamCard(team) {
+  const members = state.members.filter(m => m.team_id === team.id).sort((a,b) => a.order - b.order);
+  const rounds  = allRounds().filter(r => r.team_id === team.id && r.year === selectedYear).sort((a,b) => {
+    if (a.date && b.date) return new Date(a.date) - new Date(b.date);
+    return parseInt(a.month) - parseInt(b.month);
+  });
+  const card = document.createElement('div');
+  card.className = 'team-card';
+  card.innerHTML = `
+    <div class="card-header">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="card-title">${team.order===1?'🌸':'⛳'} ${team.name}<span class="badge-cnt">${members.length}명</span></div>
+        ${isAdmin() ? '<span class="card-hint">💡 셀을 더블클릭하면 바로 수정 가능</span>' : ''}
+      </div>
+      ${isAdmin() ? `<button class="btn-round-add" onclick="openRoundModal(${team.id})"><span class="plus-icon">+</span> 라운드 추가</button>` : ''}
+    </div>
+    <div class="table-wrap">${buildTable(team, members, rounds)}</div>`;
+  return card;
+}
+
+function buildTable(team, members, rounds) {
+  if (!members.length) return '<p style="padding:20px;color:#B0BEC5">멤버 없음</p>';
+
+  let thead = `<tr><th>월</th>`;
+  for (const m of members) thead += `<th>${m.name}</th>`;
+  thead += `<th>비고</th><th></th></tr>`;
+
+  let tbody = '';
+  if (!rounds.length) {
+    tbody = `<tr class="empty-row"><td colspan="${members.length+3}">아직 라운드 기록이 없습니다 ✨</td></tr>`;
+  } else {
+    for (const round of rounds) {
+      const scoreMap = {};
+      allScores().filter(s => s.round_id === round.id).forEach(s => scoreMap[s.member_id] = s);
+
+      let rank1 = null, rank2 = null;
+      if (round.is_official) {
+        const valid = members.map(m => ({ id: m.id, score: scoreMap[m.id]?.score }))
+          .filter(x => x.score != null).sort((a,b) => a.score - b.score);
+        rank1 = valid[0]?.score;
+        rank2 = valid.filter(x => x.score !== rank1)[0]?.score;
+      }
+
+      if (round.is_sim) {
+        // 가상 행: 표시만, 편집·토글·삭제 불가
+        let row = `<tr class="sim-row">`;
+        row += `<td class="month-cell">${round.month}<span class="${round.is_official ? 'badge-official' : 'badge-unofficial'} badge-static">${round.is_official ? '공식' : '비공식'}</span>`
+          + `<span class="${round.is_double ? 'badge-double' : 'badge-single'}">${round.is_double ? '2배' : '1배'}</span><span class="badge-sim">시뮬</span></td>`;
+        for (const m of members) {
+          const sc = scoreMap[m.id];
+          const absent = !sc || sc.absent;
+          const score = sc?.score;
+          let cls = '';
+          if (score != null && !absent && round.is_official) {
+            if (score === rank1) cls = 'score-gold';
+            else if (score === rank2) cls = 'score-silver';
+          }
+          row += `<td class="${cls}">${absent ? '<span class="score-absent">·</span>' : (score ?? '-')}</td>`;
+        }
+        row += `<td class="note-cell">${round.note}</td><td class="del-cell"><span class="sim-label">가상</span></td></tr>`;
+        tbody += row;
+        continue;
+      }
+
+      let row = `<tr>`;
+      const officialBadge = round.is_official
+        ? `<span class="badge-official" onclick="toggleOfficial(${round.id});event.stopPropagation()" title="클릭해서 비공식으로 변경">공식</span>`
+        : `<span class="badge-unofficial" onclick="toggleOfficial(${round.id});event.stopPropagation()" title="클릭해서 공식으로 변경">비공식</span>`;
+      const multToggle = isAdmin() ? ` badge-mult-toggle" onclick="toggleDouble(${round.id});event.stopPropagation()` : '';
+      const doubleBadge = round.is_double
+        ? `<span class="badge-double${multToggle}" title="우승·준우승 2회로 집계${isAdmin() ? ' (클릭해서 1배로 변경)' : ''}">2배</span>`
+        : `<span class="badge-single${multToggle}" title="1배 경기${isAdmin() ? ' (클릭해서 2배로 변경)' : ''}">1배</span>`;
+      row += `<td class="month-cell editable" ondblclick="editCell(this,'month',${round.id})">${round.month}${officialBadge}${doubleBadge}</td>`;
+
+      for (const m of members) {
+        const sc = scoreMap[m.id];
+        const absent = !sc || sc.absent;
+        const score = sc?.score;
+        let cls = isAdmin() ? 'editable' : '';
+        let display = absent ? '<span class="score-absent">·</span>' : (score ?? '-');
+        if (score != null && !absent && round.is_official) {
+          if (score === rank1) cls += ' score-gold';
+          else if (score === rank2) cls += ' score-silver';
+        }
+        const scoreDbl = isAdmin() ? `ondblclick="editCell(this,'score',${round.id},${m.id})"` : '';
+        row += `<td class="${cls}" ${scoreDbl}>${display}</td>`;
+      }
+      const noteCls = isAdmin() ? 'note-cell editable' : 'note-cell';
+      const noteDbl = isAdmin() ? `ondblclick="editCell(this,'note',${round.id})"` : '';
+      row += `<td class="${noteCls}" ${noteDbl}>${round.note || '<span style="color:#D6E4F0">-</span>'}</td>`;
+      row += `<td class="del-cell">${isAdmin() ? `<button class="del-btn" onclick="deleteRound(${round.id})" title="삭제">✕</button>` : ''}</td>`;
+      row += `</tr>`;
+      tbody += row;
+    }
+  }
+
+  // 공식 라운드만으로 집계
+  const officialRounds = rounds.filter(r => r.is_official);
+  const t1 = computeTally(members, officialRounds, 1);
+  const t2 = computeTally(members, officialRounds, 2);
+
+  let tally1 = `<tr class="tally-row"><td class="tally-label">🥇 1위 횟수</td>`;
+  let tally2 = `<tr class="tally-row"><td class="tally-label">🥈 2위 횟수</td>`;
+  for (const m of members) {
+    tally1 += `<td>${t1[m.id] || 0}</td>`;
+    tally2 += `<td>${t2[m.id] || 0}</td>`;
+  }
+  tally1 += `<td></td><td></td></tr>`;
+  tally2 += `<td></td><td></td></tr>`;
+
+  return `<table><thead>${thead}</thead><tbody>${tbody}${tally1}${tally2}</tbody></table>`;
+}
+
+function computeTally(members, rounds, rank) {
+  const tally = {};
+  for (const round of rounds) {
+    const scoreMap = {};
+    allScores().filter(s => s.round_id === round.id).forEach(s => scoreMap[s.member_id] = s);
+    const valid = members.map(m => ({ id: m.id, score: scoreMap[m.id]?.score }))
+      .filter(x => x.score != null).sort((a,b) => a.score - b.score);
+    const weight = round.is_double ? 2 : 1;
+    if (rank === 1 && valid[0]) {
+      const best = valid[0].score;
+      valid.filter(x => x.score === best).forEach(x => { tally[x.id] = (tally[x.id]||0) + weight; });
+    } else if (rank === 2 && valid.length >= 2) {
+      const best = valid[0].score;
+      const second = valid.filter(x => x.score !== best)[0]?.score;
+      if (second != null) valid.filter(x => x.score === second).forEach(x => { tally[x.id] = (tally[x.id]||0) + weight; });
+    }
+  }
+  return tally;
+}
+
+function renderLeader() {
+  const yearLabel = document.getElementById('leaderYearLabel');
+  if (yearLabel) yearLabel.textContent = selectedYear;
+  const stats = [];
+  for (const m of state.members) {
+    const team = state.teams.find(t => t.id === m.team_id);
+    const teamRounds  = allRounds().filter(r => r.team_id === m.team_id && r.is_official && r.year === selectedYear);
+    const teamMembers = state.members.filter(x => x.team_id === m.team_id);
+    const t1 = computeTally(teamMembers, teamRounds, 1);
+    const t2 = computeTally(teamMembers, teamRounds, 2);
+    stats.push({ id: m.id, name: m.name, team: team?.name, wins: t1[m.id]||0, seconds: t2[m.id]||0 });
+  }
+  stats.sort((a,b) => b.wins - a.wins || b.seconds - a.seconds);
+
+  const maxWins = stats.length ? stats[0].wins : 0;
+  const rank1Group = maxWins > 0
+    ? stats.filter(s => s.wins === stats[0].wins && s.seconds === stats[0].seconds)
+    : [];
+  const remaining = stats.filter(s => !rank1Group.includes(s));
+  let rank2Group = [];
+  if (remaining.length && remaining[0].wins > 0) {
+    rank2Group = remaining.filter(s => s.wins === remaining[0].wins && s.seconds === remaining[0].seconds);
+  }
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const uniqTeams = arr => [...new Set(arr.map(s => s.team).filter(Boolean))].join(' · ');
+
+  // 시즌 최종 결산 전환: 선택 연도에 12월 공식 라운드가 있고 점수 2명 이상 입력 (배수 무관)
+  const decRounds = getFinalDecRounds();
+  const isFinal = decRounds.length > 0;
+  set('leaderTitleSuffix', isFinal ? '시즌 최종 결산' : '시즌 현재 리더');
+  set('leader1-rank', isFinal ? (rank1Group.length > 1 ? '시즌 공동 우승' : '시즌 우승') : '시즌 1위');
+  set('leader2-rank', isFinal ? (rank2Group.length > 1 ? '시즌 공동 준우승' : '시즌 준우승') : '시즌 2위');
+
+  if (rank1Group.length) {
+    set('leader1-name', rank1Group.map(s => s.name).join(' · '));
+    const s1 = rank1Group[0].seconds;
+    const statText1 = `🥇 ${maxWins}승` + (s1 > 0 ? ` · 준우승 ${s1}회` : '') + (rank1Group.length > 1 ? ` (공동 ${rank1Group.length}명)` : '');
+    set('leader1-stat', statText1);
+    set('leader1-team', uniqTeams(rank1Group));
+  } else {
+    set('leader1-name', '-'); set('leader1-stat', ''); set('leader1-team', '');
+  }
+
+  if (rank2Group.length) {
+    set('leader2-name', rank2Group.map(s => s.name).join(' · '));
+    const s2 = rank2Group[0].seconds;
+    const statText2 = `🥈 ${rank2Group[0].wins}승` + (s2 > 0 ? ` · 준우승 ${s2}회` : '') + (rank2Group.length > 1 ? ` (공동 ${rank2Group.length}명)` : '');
+    set('leader2-stat', statText2);
+    set('leader2-team', uniqTeams(rank2Group));
+  } else {
+    set('leader2-name', '-'); set('leader2-stat', ''); set('leader2-team', '');
+  }
+
+  if (isFinal) renderFinalComment(stats, decRounds);
+  else renderLeaderComment(rank1Group, rank2Group, maxWins, stats);
+}
+
+function getFinalDecRounds() {
+  return allRounds().filter(r => r.year === selectedYear && r.is_official && parseInt(r.month) === 12 &&
+    allScores().filter(s => s.round_id === r.id && !s.absent && s.score != null).length >= 2);
+}
+
+// 받침 여부에 따라 '로'/'으로' (ㄹ 받침은 '로')
+function josaRo(word) {
+  const code = word.charCodeAt(word.length - 1) - 0xAC00;
+  if (code < 0 || code > 11171) return '로';
+  const jong = code % 28;
+  return (jong === 0 || jong === 8) ? '로' : '으로';
+}
+
+function renderFinalComment(allStats, decRounds) {
+  const el = document.getElementById('leaderComment');
+  if (!el) return;
+
+  // 2조(남자팀)만 대상
+  const team2 = state.teams.find(t => t.order === 2);
+  const stats = allStats.filter(s => team2 && s.team === team2.name);
+  if (!stats.length) { el.innerHTML = ''; return; }
+
+  const year = selectedYear;
+  const teamMembers = state.members.filter(m => team2 && m.team_id === team2.id);
+  const teamDec = decRounds.filter(r => r.team_id === team2.id);
+  const decIds = new Set(teamDec.map(r => r.id));
+  const preRounds = allRounds().filter(r => r.team_id === team2.id && r.is_official && r.year === year && !decIds.has(r.id));
+  const pre1 = computeTally(teamMembers, preRounds, 1), pre2 = computeTally(teamMembers, preRounds, 2);
+  const dec1 = computeTally(teamMembers, teamDec, 1),   dec2 = computeTally(teamMembers, teamDec, 2);
+  const decLabel = teamDec.length && teamDec.every(r => r.is_double) ? '12월 2배 경기' : '12월 경기';
+  const pre = s => ({ wins: pre1[s.id] || 0, seconds: pre2[s.id] || 0 });
+
+  // 순위: 1위 횟수 → 2위 횟수, 완전 동률은 같은 그룹
+  const sorted = [...stats].sort((a, b) => b.wins - a.wins || b.seconds - a.seconds);
+  const groups = [];
+  for (const s of sorted) {
+    const g = groups[groups.length - 1];
+    if (g && g[0].wins === s.wins && g[0].seconds === s.seconds) g.push(s); else groups.push([s]);
+  }
+  const nm = s => `<strong>${s.name}</strong>`;
+  const names = g => g.map(nm).join('·');
+  const rec = s => s.wins === 0 && s.seconds === 0 ? '기록 없음'
+    : s.wins > 0 ? `${s.wins}승` + (s.seconds > 0 ? ` ${s.seconds}준우승` : '') : `준우승 ${s.seconds}회`;
+  const recRo = s => rec(s) + josaRo(rec(s));
+
+  const G1 = groups[0], G2 = groups[1] || [], rest = groups.slice(2);
+  const L = G1[0], R = G2[0];
+  const lines = [];
+
+  // 우승
+  if (G1.length > 1) {
+    lines.push(`🏆 ${year} 시즌 최종 결산! 시즌 공동 우승은 ${names(G1)}님, 나란히 ${recRo(L)} 정상을 나눠 가졌습니다.`);
+  } else {
+    const preSorted = [...stats].sort((a, b) => pre(b).wins - pre(a).wins || pre(b).seconds - pre(a).seconds);
+    const p0 = pre(preSorted[0]);
+    const wasLeader = pre(L).wins === p0.wins && pre(L).seconds === p0.seconds;
+    let line = `🏆 ${year} 시즌 최종 결산! 시즌 우승은 ${nm(L)}님, ${recRo(L)} ${wasLeader ? '왕좌를 지켜냈습니다.' : '역전 우승을 차지했습니다.'}`;
+    if (R) {
+      const winsTie = L.wins === R.wins;
+      const tbr = `준우승 횟수(${L.seconds}회 대 ${R.seconds}회)에서 앞서`;
+      if (winsTie && dec2[L.id]) {
+        line += ` ${decLabel}에서 준우승 ${dec2[L.id]}회를 보태 ${names(G2)}님과 ${L.wins}승 동률을 만든 뒤, ${tbr} 우승을 확정했습니다.`;
+      } else if (dec1[L.id]) {
+        line += ` ${decLabel} 우승까지 더하며 ` + (winsTie ? `${names(G2)}님과 ${L.wins}승 동률 속 ${tbr}` : `${names(G2)}님을 ${L.wins - R.wins}승 차로 따돌리고`) + ' 우승을 확정했습니다.';
+      } else if (dec2[L.id]) {
+        line += ` ${decLabel} 준우승 ${dec2[L.id]}회를 보태 ${names(G2)}님을 ${L.wins - R.wins}승 차로 따돌리고 우승을 확정했습니다.`;
+      } else if (winsTie) {
+        line += ` ${names(G2)}님과 ${L.wins}승 동률이었지만 ${tbr} 우승을 확정했습니다.`;
+      } else {
+        line += ` ${names(G2)}님을 ${L.wins - R.wins}승 차로 따돌리고 우승을 확정했습니다.`;
+      }
+    }
+    lines.push(line);
+  }
+
+  // 준우승
+  if (R) {
+    let line = `🥈 ${G2.length > 1 ? '공동 준우승' : '준우승'}은 ${names(G2)}님!`;
+    if (G2.length > 1) {
+      line += ` 나란히 ${recRo(R)} 시즌을 마무리했습니다.`;
+    } else if (!teamDec.length) {
+      line += ` ${recRo(R)} 시즌 2위에 올랐습니다.`;
+    } else if (dec1[R.id]) {
+      const p = pre(R);
+      if (p.wins === 0 && p.seconds > 0) line += ` 시즌 내내 준우승만 쌓다가 ${decLabel}를 우승해 0승에서 ${R.wins}승까지 올라서며 마지막까지 우승 경쟁을 펼쳤습니다.`;
+      else if (p.wins === 0) line += ` ${decLabel} 우승 한 번으로 0승에서 ${R.wins}승까지 올라서며 극적인 마무리를 보여줬습니다.`;
+      else line += ` ${decLabel} 우승으로 ${p.wins}승에서 ${R.wins}승까지 끌어올리며 끝까지 추격했습니다.`;
+    } else if (dec2[R.id]) {
+      line += ` ${decLabel} 준우승으로 ${recRo(R)} 끝까지 2위 자리를 지켰습니다.`;
+    } else {
+      line += ` 12월에는 아쉬움이 남았지만 ${recRo(R)} 시즌 2위를 지켰습니다.`;
+    }
+    lines.push(line);
+  }
+
+  // 3위 이하
+  if (rest.length) {
+    // 우승·준우승 그룹 다음부터 3위, 4위 … (그룹 순서 기준)
+    const parts = rest.map((g, i) => {
+      const label = `${g.length > 1 ? '공동 ' : ''}${i + 3}위 ${names(g)}님은 ${recRo(g[0])} `;
+      return label + (i === 0 && rest.length > 1 ? '상위권을 지켰고' : '시즌을 마쳤습니다');
+    });
+    lines.push(`🥉 ${parts.join(', ')}. 내년 시즌 설욕전이 기대됩니다.`);
+  }
+
+  lines.push('🎉 올 한 해 함께 라운딩하며 웃어주신 모든 분께 감사드립니다. 健康！幸福！成功，成功，大成功！');
+  el.innerHTML = lines.join('<br>');
+}
+
+function renderLeaderComment(rank1Group, rank2Group, maxWins, allStats) {
+  const el = document.getElementById('leaderComment');
+  if (!el) return;
+
+  // 1조(여성팀)는 멘트에서 제외, 2조만 언급
+  const team2 = state.teams.find(t => t.order === 2);
+  const stats = allStats.filter(s => team2 && s.team === team2.name);
+  if (!stats.length) { el.innerHTML = ''; return; }
+
+  // 순위: 1위 횟수 → 동률이면 2위 횟수 (12월 2배 경기는 computeTally에서 이미 2회로 집계됨)
+  const cmp = (a, b) => (a.wins - b.wins) || (a.seconds - b.seconds);
+  const sorted = [...stats].sort(cmp).reverse();
+  const nm = s => `<strong>${s.name}</strong>`;
+  const names = arr => arr.map(nm).join('·');
+  const rec = s => s.wins > 0
+    ? `${s.wins}승` + (s.seconds > 0 ? ` ${s.seconds}준우승` : '')
+    : `준우승 ${s.seconds}회`;
+  const afterWin = s => ({ wins: s.wins + 2, seconds: s.seconds });
+  const L = sorted[0];
+
+  // 파트 1 — 현재 현황 (전원 개별 표시)
+  const status = sorted.map(s => {
+    let icon;
+    if (cmp(s, L) === 0) icon = '🏆';
+    else if (s.wins > 0) icon = '🔥';
+    else icon = s.seconds > 0 ? '😤' : '⛳';
+    return `${icon} ${nm(s)} ${s.wins === 0 && s.seconds === 0 ? '기록 없음' : rec(s)}`;
+  });
+  let text = `현재 ${status.join(' / ')}입니다.`;
+
+  // 파트 2 — 12월 2배 경기 역전 시나리오
+  text += ' ⚡ 12월은 2배 경기! 우승 시 1위 2회, 준우승 시 2위 2회로 집계되고 승수가 같으면 준우승 횟수가 순위를 가릅니다.';
+  const others = sorted.slice(1);
+
+  // 선두: 12월 우승 시 모습, 무관일 때 역전당하는 조건
+  const wL = afterWin(L);
+  const threats = others.filter(o => cmp(afterWin(o), L) > 0);
+  text += ` 👉 ${nm(L)}: 12월 우승 시 ${rec(wL)}으로 선두 굳히기,`;
+  text += threats.length
+    ? ` 무관이면 ${names(threats)}의 12월 우승에 역전당할 수 있습니다.`
+    : ' 무관이어도 12월 우승 한 번으로는 추격자들이 넘지 못합니다.';
+
+  // 추격자: 12월 우승 시 선두와의 비교 + 준우승 시 타이브레이커 이득
+  for (const m of others) {
+    const w = afterWin(m);
+    let result;
+    if (w.wins > L.wins) result = `선두 역전!`;
+    else if (w.wins === L.wins && w.seconds > L.seconds) result = `선두와 승수 동률이지만 준우승 ${w.seconds}회로 앞서 역전!`;
+    else if (w.wins === L.wins && w.seconds === L.seconds) result = `선두와 완전 동률!`;
+    else if (w.wins === L.wins) result = `선두와 승수 동률이지만 준우승이 ${L.seconds - w.seconds}회 모자라 2위`;
+    else result = `선두와 ${L.wins - w.wins}승 차로 추격`;
+    let line = ` 👉 ${nm(m)}: 12월 우승 시 ${rec(w)} → ${result}`;
+
+    // 12월 준우승(+2)으로 같은 승수의 상대를 준우승 횟수에서 넘어서는 경우
+    const passed = stats.filter(o => o !== m && o.wins === m.wins && o.seconds >= m.seconds && m.seconds + 2 > o.seconds);
+    if (passed.length) line += ` (12월 준우승 시에도 준우승 ${m.seconds + 2}회로 ${names(passed)}보다 앞섭니다)`;
+    text += line + (/[!)]$/.test(line) ? '' : '.');
+  }
+
+  // 파트 3 — 고정 마무리 문구
+  el.innerHTML = `${text}<br>⚡ 12월 2배 경기 단 한 번으로 모든 순위가 뒤집힐 수 있습니다!`;
+}
+
+// ═══════════════════════════════════════════
+// 인라인 편집
+// ═══════════════════════════════════════════
+function editCell(td, type, roundId, memberId) {
+  if (simBlocked()) return;
+  if (td.querySelector('input')) return;
+  const origHTML = td.innerHTML;
+  const currentText = td.innerText.trim();
+  const input = document.createElement('input');
+  input.className = 'inline-edit';
+  if (type === 'score') input.type = 'number';
+  input.value = (type === 'score' && (currentText === '-' || currentText === '·' || currentText === '결석')) ? '' : currentText;
+  td.innerHTML = ''; td.appendChild(input);
+  input.focus(); input.select();
+
+  let saved = false;
+  const save = async () => {
+    if (saved) return; saved = true;
+    const val = input.value.trim();
+    if (type === 'score') {
+      const absent = val === '';
+      const score  = absent ? null : parseInt(val);
+      const ex = state.scores.find(s => s.round_id === roundId && s.member_id === memberId);
+      const oldScore = ex && !ex.absent ? ex.score : null;
+      if (oldScore !== score) {
+        const oldDisplay = oldScore != null ? oldScore : '결석/미기록';
+        const newDisplay = score != null ? score : '결석/미기록';
+        const reason = await askEditReason(oldDisplay, newDisplay);
+        if (reason === null) { td.innerHTML = origHTML; return; }
+        const member  = state.members.find(m => m.id === memberId);
+        const logged  = await logScoreChange(roundId, memberId, member?.name || '', oldScore, score, reason);
+        if (!logged) { td.innerHTML = origHTML; return; }
+      }
+      await upsertScore(roundId, memberId, score, absent);
+    } else if (type === 'month') {
+      await updateRoundField(roundId, 'month', val);
+    } else if (type === 'note') {
+      await updateRoundField(roundId, 'note', val);
+    }
+    render();
+  };
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); save(); }
+    if (e.key === 'Escape') { saved = true; td.innerHTML = origHTML; }
+  });
+  input.addEventListener('blur', save);
+}
+
+async function upsertScore(roundId, memberId, score, absent) {
+  if (simMode) return;
+  const ex = state.scores.find(s => s.round_id === roundId && s.member_id === memberId);
+  if (ex) {
+    ex.score = score; ex.absent = absent;
+    if (sb) await sb.from('scores').update({ strokes: absent ? null : score }).eq('id', ex.id);
+  } else {
+    const row = { id: nid(), round_id: roundId, member_id: memberId, score, absent };
+    state.scores.push(row);
+    if (sb) {
+      const { data } = await sb.from('scores').insert([{ round_id: roundId, member_id: memberId, strokes: absent ? null : score }]).select();
+      if (data?.[0]) row.id = data[0].id;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+// 점수 수정 사유 / 이력
+// ═══════════════════════════════════════════
+let _reasonResolve = null;
+
+function askEditReason(oldDisplay, newDisplay) {
+  return new Promise(resolve => {
+    _reasonResolve = resolve;
+    document.getElementById('reasonChangeInfo').textContent = `이전값: ${oldDisplay} → 새값: ${newDisplay}`;
+    document.getElementById('reasonInput').value = '';
+    document.getElementById('reasonError').textContent = '';
+    openModal('reasonModal');
+    setTimeout(() => document.getElementById('reasonInput').focus(), 50);
+  });
+}
+
+function cancelReasonModal() {
+  closeModal('reasonModal');
+  if (_reasonResolve) { _reasonResolve(null); _reasonResolve = null; }
+}
+
+function confirmReasonModal() {
+  const reason = document.getElementById('reasonInput').value.trim();
+  if (!reason) { document.getElementById('reasonError').textContent = '사유를 입력해주세요'; return; }
+  closeModal('reasonModal');
+  if (_reasonResolve) { _reasonResolve(reason); _reasonResolve = null; }
+}
+
+async function logScoreChange(roundId, memberId, memberName, oldScore, newScore, reason) {
+  if (!sb) return true;
+  const { error } = await sb.from('score_logs').insert([{
+    round_id: roundId, member_id: memberId, member_name: memberName,
+    old_strokes: oldScore, new_strokes: newScore, reason
+  }]);
+  if (error) { showToast('이력 저장 실패: ' + error.message, 'error'); return false; }
+  return true;
+}
+
+async function openHistoryModal() {
+  const content = document.getElementById('historyContent');
+  content.innerHTML = '<p style="padding:16px;color:#8A9BA8">불러오는 중...</p>';
+  openModal('historyModal');
+  if (!sb) { content.innerHTML = '<p style="padding:16px;color:#8A9BA8">DB 연결 오류입니다</p>'; return; }
+
+  const { data, error } = await sb.from('score_logs').select('*').order('modified_at', { ascending: false });
+  if (error) { content.innerHTML = `<p style="padding:16px;color:#E05555">불러오기 실패: ${error.message}</p>`; return; }
+  if (!data || !data.length) { content.innerHTML = '<p style="padding:16px;color:#8A9BA8">수정 이력이 없습니다</p>'; return; }
+
+  let rows = '';
+  for (const log of data) {
+    const dt = log.modified_at
+      ? new Date(log.modified_at).toLocaleString('ko-KR', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' })
+      : '-';
+    const oldV = log.old_strokes ?? '결석/미기록';
+    const newV = log.new_strokes ?? '결석/미기록';
+    rows += `<tr>
+      <td style="white-space:nowrap;font-size:0.76rem">${dt}</td>
+      <td>${log.member_name || ''}</td>
+      <td>${oldV}</td>
+      <td>${newV}</td>
+      <td style="text-align:left;font-size:0.8rem">${log.reason || ''}</td>
+    </tr>`;
+  }
+  content.innerHTML = `<table><thead><tr><th>날짜</th><th>이름</th><th>이전값</th><th>새값</th><th>사유</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+async function updateRoundField(roundId, field, value) {
+  if (simMode) return;
+  const round = state.rounds.find(r => r.id === roundId);
+  if (!round) return;
+  round[field] = value;
+  if (sb) {
+    const dbField = field === 'date' ? 'round_date' : (field === 'month' ? 'month' : field);
+    const dbVal   = field === 'month' ? parseInt(value) : value;
+    await sb.from('rounds').update({ [dbField]: dbVal }).eq('id', roundId);
+  }
+}
+
+async function toggleOfficial(roundId) {
+  if (simBlocked()) return;
+  const round = state.rounds.find(r => r.id === roundId);
+  if (!round) return;
+  round.is_official = !round.is_official;
+  if (sb) await sb.from('rounds').update({ is_official: round.is_official }).eq('id', roundId);
+  render();
+  showToast(round.is_official ? '✅ 공식 경기로 변경됨' : '비공식으로 변경됨', 'success');
+}
+
+let _togglingDouble = false;
+async function toggleDouble(roundId) {
+  if (!isAdmin() || _togglingDouble || simBlocked()) return;
+  const round = state.rounds.find(r => r.id === roundId);
+  if (!round) return;
+  _togglingDouble = true;
+  const prev = round.is_double;
+  round.is_double = !prev;
+  render();
+  if (sb) {
+    const { error } = await sb.from('rounds').update({ is_double: round.is_double }).eq('id', roundId);
+    if (error) {
+      round.is_double = prev;
+      render();
+      _togglingDouble = false;
+      showToast('배수 변경 실패: ' + error.message, 'error');
+      return;
+    }
+  }
+  _togglingDouble = false;
+  showToast(round.is_double ? '2배 경기로 변경됨' : '1배 경기로 변경됨', 'success');
+}
+
+// ═══════════════════════════════════════════
+// 라운드 추가
+// ═══════════════════════════════════════════
+function openRoundModal(teamId) {
+  if (simBlocked()) return;
+  const team    = state.teams.find(t => t.id === teamId);
+  const members = state.members.filter(m => m.team_id === teamId).sort((a,b) => a.order - b.order);
+  document.getElementById('roundTeamId').value   = teamId;
+  document.getElementById('roundTeamName').value = team?.name || '';
+  document.getElementById('roundMonth').value    = '';
+  document.getElementById('roundDate').value     = '';
+  document.getElementById('roundCourse').value   = '';
+  document.getElementById('roundNote').value     = '';
+  document.querySelector('input[name=isOfficial][value=true]').checked = true;
+  document.querySelector('input[name=roundMultiplier][value="1"]').checked = true;
+
+  const si = document.getElementById('scoreInputs');
+  si.innerHTML = '';
+  for (const m of members) {
+    si.innerHTML += `
+      <div class="score-input-item">
+        <label>${m.name}</label>
+        <input type="number" id="sc_${m.id}" placeholder="타수" min="50" max="200">
+        <label class="absent-check">
+          <input type="checkbox" id="ab_${m.id}" onchange="toggleAbsent(${m.id})"> 비참석
+        </label>
+      </div>`;
+  }
+  openModal('roundModal');
+}
+
+// 12월 선택 시 2배 자동 선택 (사용자가 다시 변경 가능), 다른 월이면 1배로 복귀
+function onRoundMonthChange() {
+  const month = document.getElementById('roundMonth').value;
+  const mult  = month === '12' ? '2' : '1';
+  document.querySelector(`input[name=roundMultiplier][value="${mult}"]`).checked = true;
+}
+
+function toggleAbsent(mid) {
+  const ab  = document.getElementById(`ab_${mid}`).checked;
+  const inp = document.getElementById(`sc_${mid}`);
+  inp.disabled = ab;
+  if (ab) inp.value = '';
+}
+
+async function saveRound() {
+  if (simBlocked()) return;
+  const teamId    = parseInt(document.getElementById('roundTeamId').value);
+  const month     = document.getElementById('roundMonth').value;
+  const date      = document.getElementById('roundDate').value || null;
+  const course    = document.getElementById('roundCourse').value.trim();
+  const noteTxt   = document.getElementById('roundNote').value.trim();
+  const isOfficial= document.querySelector('input[name=isOfficial]:checked').value === 'true';
+  const isDouble  = document.querySelector('input[name=roundMultiplier]:checked').value === '2';
+  const note      = [course, noteTxt].filter(Boolean).join(' / ');
+
+  if (!month) { showToast('월을 선택해주세요', 'error'); return; }
+  if (!confirm(`${month}월 · ${isOfficial ? '공식' : '비공식'} · ${isDouble ? '2배' : '1배'} 경기로 저장합니다.`)) return;
+
+  const appRound = { id: nid(), team_id: teamId, month: month+'월', date, note, is_official: isOfficial, is_double: isDouble, year: selectedYear };
+  if (sb) {
+    const { data, error } = await sb.from('rounds')
+      .insert([{ team_id: teamId, month: parseInt(month), round_date: date, note, is_official: isOfficial, is_double: isDouble, year: selectedYear }]).select();
+    if (error) { showToast('저장 실패: ' + error.message, 'error'); return; }
+    if (data?.[0]) appRound.id = data[0].id;
+  }
+  state.rounds.push(appRound);
+
+  const members = state.members.filter(m => m.team_id === teamId);
+  for (const m of members) {
+    const absent = document.getElementById(`ab_${m.id}`)?.checked || false;
+    const val    = document.getElementById(`sc_${m.id}`)?.value;
+    const score  = absent ? null : (val ? parseInt(val) : null);
+    if (score !== null || absent) await upsertScore(appRound.id, m.id, score, absent);
+  }
+
+  closeModal('roundModal');
+  render();
+  showToast('라운드 추가 완료! ⛳', 'success');
+}
+
+async function deleteRound(roundId) {
+  if (simBlocked()) return;
+  if (!confirm('이 라운드를 삭제할까요?')) return;
+  state.scores = state.scores.filter(s => s.round_id !== roundId);
+  state.rounds = state.rounds.filter(r => r.id !== roundId);
+  if (sb) {
+    await sb.from('scores').delete().eq('round_id', roundId);
+    await sb.from('rounds').delete().eq('id', roundId);
+  }
+  render(); showToast('삭제되었습니다', 'success');
+}
+
+// ═══════════════════════════════════════════
+// 설정 (멤버 추가/삭제 포함)
+// ═══════════════════════════════════════════
+function openSettingsModal() {
+  if (simBlocked()) return;
+  switchSettingsTab('users');
+  openModal('settingsModal');
+}
+
+function switchSettingsTab(tab) {
+  const isUsers = tab === 'users';
+  document.getElementById('tabUsersBtn').classList.toggle('active', isUsers);
+  document.getElementById('tabMembersBtn').classList.toggle('active', !isUsers);
+  document.getElementById('usersTabContent').style.display = isUsers ? '' : 'none';
+  document.getElementById('membersTabContent').style.display = isUsers ? 'none' : '';
+  document.getElementById('settingsSaveBtn').style.display = isUsers ? 'none' : '';
+  if (isUsers) renderUsersTab(); else renderSettingsContent();
+}
+
+async function renderUsersTab() {
+  const c = document.getElementById('usersTabContent');
+  c.innerHTML = '<p style="padding:16px;color:#8A9BA8">불러오는 중...</p>';
+  if (!sb) { c.innerHTML = '<p style="padding:16px;color:#8A9BA8">DB 연결 오류입니다</p>'; return; }
+
+  const { data, error } = await sb.from('golf_users').select('*').order('created_at', { ascending: true });
+  if (error) { c.innerHTML = `<p style="padding:16px;color:#E05555">불러오기 실패: ${error.message}</p>`; return; }
+  allUsers = data || [];
+  const myEmail = localStorage.getItem('golf_session');
+
+  const rows = allUsers.map((u, i) => {
+    const isSelf = u.email === myEmail;
+    const dt = u.created_at ? new Date(u.created_at).toLocaleDateString('ko-KR') : '-';
+    const roleLabel = u.is_admin
+      ? '<span class="badge-official">관리자</span>'
+      : '<span class="badge-unofficial">일반</span>';
+    let actions;
+    if (isSelf) {
+      actions = '<span style="color:#B0BEC5;font-size:0.76rem">본인 계정</span>';
+    } else if (u.is_admin) {
+      actions = `<button class="btn btn-outline btn-sm" onclick="demoteUser(${u.id})">일반으로 강등</button>
+                 <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">삭제</button>`;
+    } else {
+      actions = `<button class="btn btn-accent btn-sm" onclick="promoteUser(${u.id})">관리자 승격</button>
+                 <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">삭제</button>`;
+    }
+    return `<tr>
+      <td>${i + 1}</td>
+      <td style="text-align:left;white-space:nowrap">${escapeHtml(u.display_name || '-')}</td>
+      <td style="text-align:left">${escapeHtml(u.email)}</td>
+      <td>${dt}</td>
+      <td>${roleLabel}</td>
+      <td style="white-space:nowrap">${actions}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="color:#B0BEC5;padding:20px">회원이 없습니다</td></tr>';
+
+  c.innerHTML = `<div class="table-wrap"><table><thead><tr><th>순번</th><th style="text-align:left">이름</th><th style="text-align:left">이메일</th><th>가입일</th><th>권한</th><th>관리</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+async function promoteUser(id) {
+  const { error } = await sb.from('golf_users').update({ is_admin: true }).eq('id', id);
+  if (error) { showToast('실패: ' + error.message, 'error'); return; }
+  renderUsersTab();
+  showToast('관리자로 승격했습니다 ✅', 'success');
+}
+
+async function demoteUser(id) {
+  const { error } = await sb.from('golf_users').update({ is_admin: false }).eq('id', id);
+  if (error) { showToast('실패: ' + error.message, 'error'); return; }
+  renderUsersTab();
+  showToast('일반 회원으로 변경했습니다', 'success');
+}
+
+async function deleteUser(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!u) return;
+  if (!confirm(`'${u.email}' 계정을 삭제할까요?\n이 작업은 되돌릴 수 없습니다.`)) return;
+  const { error } = await sb.from('golf_users').delete().eq('id', id);
+  if (error) { showToast('삭제 실패: ' + error.message, 'error'); return; }
+  renderUsersTab();
+  showToast('계정이 삭제되었습니다', 'success');
+}
+
+function renderSettingsContent() {
+  const c = document.getElementById('settingsContent');
+  c.innerHTML = '';
+  for (const team of state.teams) {
+    const members = state.members.filter(m => m.team_id === team.id).sort((a,b) => a.order - b.order);
+    const teamBlock = document.createElement('div');
+    teamBlock.style.marginBottom = '18px';
+    teamBlock.innerHTML = `
+      <div style="font-weight:800;color:var(--primary);margin-bottom:10px;font-size:0.9rem">
+        ${team.order===1?'🌸':'⛳'} ${team.name}
+      </div>
+      ${members.map(m => `
+        <div class="member-row" id="mrow_${m.id}">
+          <label>${m.order}</label>
+          <input type="text" id="mn_${m.id}" value="${m.name}">
+          <button class="btn-del-member" onclick="deleteMember(${m.id},'${m.name}')" title="멤버 삭제">×</button>
+        </div>`).join('')}
+      <div class="add-member-row" id="addrow_${team.id}">
+        <input type="text" id="newmember_${team.id}" placeholder="+ 멤버 이름 입력">
+        <button class="btn btn-accent btn-sm" onclick="addMember(${team.id})">추가</button>
+      </div>
+      <hr class="divider">`;
+    c.appendChild(teamBlock);
+  }
+}
+
+async function addMember(teamId) {
+  if (simBlocked()) return;
+  const input = document.getElementById(`newmember_${teamId}`);
+  const name  = input?.value.trim();
+  if (!name) { showToast('이름을 입력해주세요', 'error'); return; }
+
+  const teamMembers = state.members.filter(m => m.team_id === teamId);
+  const order = (teamMembers.length > 0 ? Math.max(...teamMembers.map(m => m.order)) : 0) + 1;
+  const newM  = { id: nid(), team_id: teamId, name, order };
+
+  if (sb) {
+    const { data, error } = await sb.from('members')
+      .insert([{ team_id: teamId, name, display_order: order }]).select();
+    if (error) { showToast('추가 실패: ' + error.message, 'error'); return; }
+    if (data?.[0]) newM.id = data[0].id;
+  }
+  state.members.push(newM);
+  if (input) input.value = '';
+  renderSettingsContent();
+  showToast(`${name} 추가됨 ✅`, 'success');
+}
+
+async function deleteMember(memberId, name) {
+  if (simBlocked()) return;
+  if (!confirm(`'${name}' 멤버를 삭제할까요?\n(해당 멤버의 점수도 모두 삭제됩니다)`)) return;
+  state.scores  = state.scores.filter(s => s.member_id !== memberId);
+  state.members = state.members.filter(m => m.id !== memberId);
+  if (sb) {
+    await sb.from('scores').delete().eq('member_id', memberId);
+    await sb.from('members').delete().eq('id', memberId);
+  }
+  renderSettingsContent();
+  render();
+  showToast(`${name} 삭제됨`, 'success');
+}
+
+async function saveSettings() {
+  if (simBlocked()) return;
+  for (const m of state.members) {
+    const inp = document.getElementById(`mn_${m.id}`);
+    if (!inp) continue;
+    const newName = inp.value.trim();
+    if (newName && newName !== m.name) {
+      m.name = newName;
+      if (sb) await sb.from('members').update({ name: newName }).eq('id', m.id);
+    }
+  }
+  closeModal('settingsModal');
+  render(); showToast('저장 완료 ✅', 'success');
+}
+
+// ═══════════════════════════════════════════
+// 유틸
+// ═══════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('active');    document.body.style.overflow='hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow=''; }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => {
+    if (e.target !== el) return;
+    if (el.id === 'reasonModal') cancelReasonModal();
+    else closeModal(el.id);
+  });
+});
+function hideLoading() {
+  const el = document.getElementById('loadingOverlay');
+  if (el) { el.style.opacity='0'; setTimeout(()=>el.remove(),300); }
+}
+let toastTimer;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = type ? `show ${type}` : 'show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 3200);
+}
+
+checkSession();
+</script>
+</body>
+</html>
