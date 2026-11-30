@@ -211,7 +211,8 @@
   }
   .tally-label { text-align: left; padding-left: 14px; color: var(--text2); font-size: 0.82rem; }
 
-  .month-cell { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.82rem; min-width: 118px; }
+  .month-cell { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.82rem; min-width: 118px; text-align: left; padding-left: 12px; }
+  th.month-th { text-align: left; padding-left: 12px; }
   .month-cell .badge-official, .month-cell .badge-unofficial { margin-left: 6px; }
   .note-cell  { font-size: 0.82rem; color: var(--text2); min-width: 90px; max-width: 160px; }
   .del-cell   { width: 30px; }
@@ -1673,7 +1674,7 @@ function buildTeamCard(team) {
 function buildTable(team, members, rounds) {
   if (!members.length) return '<p style="padding:20px;color:#7C8E9C">멤버 없음</p>';
 
-  let thead = `<tr><th>월</th>`;
+  let thead = `<tr><th class="month-th">월</th>`;
   for (const m of members) thead += `<th>${m.name}</th>`;
   thead += `<th>비고</th><th></th></tr>`;
 
