@@ -211,9 +211,16 @@
   }
   .tally-label { text-align: left; padding-left: 14px; color: var(--text2); font-size: 0.82rem; }
 
-  .month-cell { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.82rem; min-width: 118px; text-align: left; padding-left: 12px; }
+  .month-cell { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.82rem; min-width: 160px; text-align: left; padding-left: 12px; }
   th.month-th { text-align: left; padding-left: 12px; }
-  .month-cell .badge-official, .month-cell .badge-unofficial { margin-left: 6px; }
+  /* 월 셀: 열 단위 고정 칸 (월 / 공식·비공식 / 배수 / 시뮬) */
+  .month-cell .mc { display: inline-block; vertical-align: middle; text-align: left; white-space: nowrap; }
+  .month-cell .mc + .mc { margin-left: 8px; }
+  .month-cell .mc-m { width: 44px; }
+  .month-cell .mc-o { width: 56px; }
+  .month-cell .mc-d { width: 36px; }
+  .month-cell .mc-s { width: 36px; }
+  .month-cell .mc [class^="badge-"] { margin-left: 0; }
   .note-cell  { font-size: 0.82rem; color: var(--text2); min-width: 90px; max-width: 160px; }
   .del-cell   { width: 30px; }
   .del-btn    { background: none; border: none; cursor: pointer; color: #7C8E9C; font-size: 0.9rem; line-height: 1; }
@@ -497,6 +504,8 @@
   .badge-cnt { display: inline-block; background: var(--light); color: var(--primary); border-radius: 20px; padding: 1px 9px; font-size: 0.78rem; font-weight: 700; margin-left: 6px; }
 
   @media (max-width: 600px) {
+    .month-cell { min-width: 140px; }
+    .month-cell .mc + .mc { margin-left: 6px; }
     .title-main { font-size: 1.3rem; }
     .leader-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
     .card-header { flex-direction: column; align-items: flex-start; }
@@ -1697,8 +1706,10 @@ function buildTable(team, members, rounds) {
       if (round.is_sim) {
         // 가상 행: 표시만, 편집·토글·삭제 불가
         let row = `<tr class="sim-row">`;
-        row += `<td class="month-cell">${round.month}<span class="${round.is_official ? 'badge-official' : 'badge-unofficial'} badge-static">${round.is_official ? '공식' : '비공식'}</span>`
-          + `<span class="${round.is_double ? 'badge-double' : 'badge-single'}">${round.is_double ? '2배' : '1배'}</span><span class="badge-sim">시뮬</span></td>`;
+        row += `<td class="month-cell"><span class="mc mc-m">${round.month}</span>`
+          + `<span class="mc mc-o"><span class="${round.is_official ? 'badge-official' : 'badge-unofficial'} badge-static">${round.is_official ? '공식' : '비공식'}</span></span>`
+          + `<span class="mc mc-d"><span class="${round.is_double ? 'badge-double' : 'badge-single'}">${round.is_double ? '2배' : '1배'}</span></span>`
+          + `<span class="mc mc-s"><span class="badge-sim">시뮬</span></span></td>`;
         for (const m of members) {
           const sc = scoreMap[m.id];
           const absent = !sc || sc.absent;
@@ -1723,7 +1734,7 @@ function buildTable(team, members, rounds) {
       const doubleBadge = round.is_double
         ? `<span class="badge-double${multToggle}" title="우승·준우승 2회로 집계${isAdmin() ? ' (클릭해서 1배로 변경)' : ''}">2배</span>`
         : `<span class="badge-single${multToggle}" title="1배 경기${isAdmin() ? ' (클릭해서 2배로 변경)' : ''}">1배</span>`;
-      row += `<td class="month-cell editable" ondblclick="editCell(this,'month',${round.id})">${round.month}${officialBadge}${doubleBadge}</td>`;
+      row += `<td class="month-cell editable" ondblclick="editCell(this,'month',${round.id})"><span class="mc mc-m">${round.month}</span><span class="mc mc-o">${officialBadge}</span><span class="mc mc-d">${doubleBadge}</span></td>`;
 
       for (const m of members) {
         const sc = scoreMap[m.id];
