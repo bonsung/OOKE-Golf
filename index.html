@@ -211,7 +211,8 @@
   }
   .tally-label { text-align: left; padding-left: 14px; color: var(--text2); font-size: 0.82rem; }
 
-  .month-cell { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.82rem; }
+  .month-cell { font-weight: 700; color: var(--primary); white-space: nowrap; font-size: 0.82rem; min-width: 118px; }
+  .month-cell .badge-official, .month-cell .badge-unofficial { margin-left: 6px; }
   .note-cell  { font-size: 0.82rem; color: var(--text2); min-width: 90px; max-width: 160px; }
   .del-cell   { width: 30px; }
   .del-btn    { background: none; border: none; cursor: pointer; color: #7C8E9C; font-size: 0.9rem; line-height: 1; }
@@ -220,27 +221,27 @@
   /* 공식/비공식 뱃지 (클릭 토글 가능) */
   .badge-unofficial {
     display: inline-block; background: #EBF0F5; color: var(--text2);
-    border-radius: 6px; padding: 1px 7px; font-size: 0.78rem; font-weight: 700;
-    border: 1px solid #C9D8E8; margin-left: 4px; vertical-align: middle;
+    border-radius: 5px; padding: 1px 5px; font-size: 0.62rem; font-weight: 600;
+    border: 1px solid #C9D8E8; margin-left: 3px; vertical-align: middle;
     cursor: pointer; transition: all 0.18s; user-select: none;
   }
   .badge-unofficial:hover { background: #D6E4F0; color: var(--primary); }
   .badge-official {
     display: inline-block; background: rgba(44,95,138,0.1); color: var(--primary);
-    border-radius: 6px; padding: 1px 7px; font-size: 0.78rem; font-weight: 700;
-    border: 1px solid var(--light); margin-left: 4px; vertical-align: middle;
+    border-radius: 5px; padding: 1px 5px; font-size: 0.62rem; font-weight: 600;
+    border: 1px solid var(--light); margin-left: 3px; vertical-align: middle;
     cursor: pointer; transition: all 0.18s; user-select: none;
   }
   .badge-official:hover { background: rgba(44,95,138,0.2); }
   .badge-double {
     display: inline-block; background: #C9A84C; color: #fff;
-    border-radius: 6px; padding: 1px 7px; font-size: 0.78rem; font-weight: 700;
-    margin-left: 4px; vertical-align: middle; user-select: none;
+    border-radius: 5px; padding: 1px 5px; font-size: 0.62rem; font-weight: 600;
+    margin-left: 3px; vertical-align: middle; user-select: none;
   }
   .badge-single {
     display: inline-block; background: #EEF1F4; color: #6E7F8D;
-    border-radius: 6px; padding: 0 5px; font-size: 0.78rem; font-weight: 700;
-    border: 1px solid #DCE3EA; margin-left: 4px; vertical-align: middle; user-select: none;
+    border-radius: 5px; padding: 1px 5px; font-size: 0.62rem; font-weight: 600;
+    border: 1px solid #DCE3EA; margin-left: 3px; vertical-align: middle; user-select: none;
   }
   .badge-mult-toggle { cursor: pointer; transition: opacity 0.18s; }
   .badge-mult-toggle:hover { opacity: 0.75; }
@@ -248,8 +249,8 @@
   /* 시뮬레이션 (메모리 전용 가상 라운드) */
   .badge-sim {
     display: inline-block; background: #7B61C9; color: #fff;
-    border-radius: 6px; padding: 1px 6px; font-size: 0.78rem; font-weight: 700;
-    margin-left: 4px; vertical-align: middle; user-select: none;
+    border-radius: 5px; padding: 1px 5px; font-size: 0.62rem; font-weight: 600;
+    margin-left: 3px; vertical-align: middle; user-select: none;
   }
   .badge-static { cursor: default !important; }
   tr.sim-row td { background: #F3EFFC; }
